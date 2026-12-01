@@ -85,3 +85,9 @@ python scripts/fechas/automation.py json
 
 `fechas/apps_script/Codigo.gs` es una **copia de referencia** del script que vive en Google.
 La `API_KEY` real se configura solo en el editor de Apps Script, nunca en el repo.
+
+## finanzas/ (Google Sheet de finanzas del Lab)
+
+`finanzas/finanzas_lab.gs` es una **copia de referencia** del Web App de Apps Script que la
+Edge Function `finance-sheet` usa para escribir en la planilla (pestaña "FREQUENCY LAB").
+La clave real va en `finanzas/finanzas_lab.local.gs` (ignorado por git) y en el secreto de Supabase.

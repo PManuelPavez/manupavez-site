@@ -20,7 +20,7 @@
  *   MARKET              (default: AR)
  */
 
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,14 +40,11 @@ const YT_MAX = Number(process.env.YOUTUBE_MAX || 8);
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
-if (!CLIENT_ID || !CLIENT_SECRET) {
-  console.error("Falta SPOTIFY_CLIENT_ID o SPOTIFY_CLIENT_SECRET en el entorno.");
-  process.exit(1);
-}
 
 // ---------- Spotify helpers ----------
 
 async function getAccessToken() {
+  if (!CLIENT_ID || !CLIENT_SECRET) throw new Error("Falta SPOTIFY_CLIENT_ID o SPOTIFY_CLIENT_SECRET en el entorno.");
   const basic = Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
   const res = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
@@ -234,6 +231,29 @@ function decodeEntities(s) {
     .replace(/&#39;/g, "'");
 }
 
+// "1.2K subscribers" / "31,715 views" → número. Pedimos la página en inglés para que el
+// formato sea siempre el mismo. Las vistas vienen exactas; los suscriptores, redondeados
+// por YouTube a partir de 1.000 (ej. "1.2K").
+function parseYtCount(text) {
+  const m = String(text || "").replace(/,/g, "").match(/([\d.]+)\s*([KMB])?/i);
+  if (!m) return 0;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[(m[2] || "").toUpperCase()] || 1;
+  return Math.round(Number(m[1]) * mult);
+}
+
+// Suscriptores y vistas totales del canal (página "about", sin API key). Best-effort.
+async function getChannelStats() {
+  const handle = YT_HANDLE.startsWith("@") ? YT_HANDLE : `@${YT_HANDLE}`;
+  const res = await fetch(`https://www.youtube.com/${handle}/about`, {
+    headers: { "Accept-Language": "en-US,en;q=0.9", "User-Agent": "Mozilla/5.0" },
+  });
+  if (!res.ok) throw new Error(`YouTube about → ${res.status}`);
+  const html = await res.text();
+  const subs = (html.match(/"subscriberCountText":"([^"]+)"/) || [])[1];
+  const views = (html.match(/"viewCountText":"([\d,]+) views"/) || [])[1];
+  return { subscribers: parseYtCount(subs), views: parseYtCount(views) };
+}
+
 async function syncYouTube() {
   const channelId = await resolveChannelId();
   const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`);
@@ -247,22 +267,39 @@ async function syncYouTube() {
   const totalViews = allVideos.reduce((s, v) => s + (v.views || 0), 0);
   const videos = allVideos.slice(0, YT_MAX);
 
+  let channel = { subscribers: 0, views: 0 };
+  try {
+    channel = await getChannelStats();
+  } catch (err) {
+    console.warn("youtube channel stats failed:", err.message);
+  }
+  // Si no se pudo leer el canal, conservamos lo último que sí se leyó (nunca bajar a 0)
+  if (!channel.subscribers || !channel.views) {
+    try {
+      const prev = JSON.parse(await readFile(YT_OUTPUT_PATH, "utf8"));
+      channel.subscribers ||= prev.channel_subscribers || 0;
+      channel.views ||= prev.channel_views || 0;
+    } catch {}
+  }
+
   const payload = {
     updated_at: new Date().toISOString(),
     channel_id: channelId,
     handle: YT_HANDLE,
     total_views: totalViews,
+    channel_subscribers: channel.subscribers, // suscriptores del canal (para la home)
+    channel_views: channel.views,             // vistas históricas del canal (para la home)
     videos,
   };
 
   await mkdir(dirname(YT_OUTPUT_PATH), { recursive: true });
   await writeFile(YT_OUTPUT_PATH, JSON.stringify(payload, null, 2) + "\n", "utf8");
-  console.log(`✓ wrote ${YT_OUTPUT_PATH} (${videos.length} videos · ${totalViews} views · channel ${channelId})`);
+  console.log(`✓ wrote ${YT_OUTPUT_PATH} (${videos.length} videos · canal: ${channel.subscribers} suscriptores, ${channel.views} vistas)`);
 }
 
 // ---------- Main ----------
 
-async function main() {
+async function syncSpotify() {
   console.log("→ getting access token");
   const token = await getAccessToken();
 
@@ -311,13 +348,18 @@ async function main() {
   await writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + "\n", "utf8");
   console.log(`✓ wrote ${OUTPUT_PATH}`);
   console.log(`  releases: ${releases.length} · followers: ${payload.artist.followers} · popularity: ${payload.artist.popularity}`);
+}
 
-  // YouTube es best-effort: si falla, no rompemos el sync de música.
-  try {
-    await syncYouTube();
-  } catch (err) {
-    console.warn("youtube sync failed (continuo igual):", err.message);
-  }
+// Spotify y YouTube van por separado: la API de Spotify devuelve 403 seguido y antes
+// eso frenaba también YouTube. Si una falla, la otra igual se actualiza y el
+// archivo de la que falló queda como estaba (con sus últimos datos buenos).
+async function main() {
+  const results = await Promise.allSettled([syncSpotify(), syncYouTube()]);
+  const [spotify, youtube] = results;
+  if (spotify.status === "rejected") console.warn("spotify sync failed (queda el último music.json):", spotify.reason?.message);
+  if (youtube.status === "rejected") console.warn("youtube sync failed (queda el último youtube.json):", youtube.reason?.message);
+  // Solo marcamos error si fallaron las dos
+  if (results.every((r) => r.status === "rejected")) throw new Error("fallaron Spotify y YouTube");
 }
 
 main().catch((err) => {

@@ -8,7 +8,8 @@
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://esm.sh; connect-src 'self' https://esm.sh https://psnprhzowknhfylvgcci.supabase.co wss://psnprhzowknhfylvgcci.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'" />
   <meta name="theme-color" content="#050711" />
-  <link rel="icon" href="logos/CUBO%20BLANCO%20MP.png" />
+  <link rel="icon" type="image/png" href="logos/mp-cubo.png" />
+  <link rel="apple-touch-icon" href="logos/apple-touch-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -37,6 +38,7 @@
       <a href="#pedidos">Pedidos</a>
       <a href="#productos">Productos y servicios</a>
       <a href="#link-especial">Link especial</a>
+      <a href="#numeros">Números de la home</a>
       <a href="#mi-acceso">Mi acceso</a>
     </nav>
 
@@ -196,6 +198,24 @@
         <div class="admin-linkresult" data-link-result hidden></div>
       </section>
     </div>
+
+    <!-- ── NÚMEROS DE LA HOME ── -->
+    <section class="admin-block" id="numeros" data-stats hidden aria-labelledby="numeros-title">
+      <header class="admin-block__head">
+        <h2 id="numeros-title" class="admin-block__title">Números de la home</h2>
+      </header>
+      <p class="admin-note">Spotify y YouTube se suman solos todos los días. Acá cargás lo que no se puede leer automático (una vez por mes alcanza).</p>
+      <form class="admin-linkform" data-stats-form novalidate>
+        <label>Año en que empezaste a tocar <input name="start_year" type="number" min="2000" max="2100" required /></label>
+        <label>Seguidores en Instagram <input name="instagram_followers" type="number" min="0" required /></label>
+        <label>Seguidores en SoundCloud <input name="soundcloud_followers" type="number" min="0" required /></label>
+        <label>Reproducciones en Spotify y otras (sin YouTube) <input name="other_plays" type="number" min="0" required /></label>
+        <label>Oyentes anuales (Spotify Wrapped) <input name="yearly_listeners" type="number" min="0" required /></label>
+        <label>Sellos internacionales <input name="intl_labels" type="number" min="0" required /></label>
+        <button type="submit" class="mp-btn primary small">GUARDAR</button>
+      </form>
+      <div class="admin-linkresult" data-stats-preview></div>
+    </section>
 
     <!-- ── MI ACCESO ── -->
     <section class="admin-block" id="mi-acceso" data-admin-pinbar hidden aria-labelledby="acceso-title">

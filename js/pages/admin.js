@@ -10,6 +10,7 @@ import {
   adminListProducts, adminUpdateProduct, adminSaveProduct, adminListOrders, adminCreatePaymentLink,
   adminMarkOrderPaid, adminCancelOrder, adminSetSessionDate, adminNotifyPortal, adminAssignPlanOrder,
 } from "../data/lab.js";
+import { loadStatsSources, computeStats } from "../data/siteStats.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -835,6 +836,55 @@ async function loadOverview() {
   $("[data-ov-cards]").innerHTML = cards.join("");
 }
 
+// ── Números de la home (site_stats + Spotify/YouTube automáticos) ──
+const statsForm = $("[data-stats-form]");
+const STAT_FIELDS = ["start_year", "instagram_followers", "soundcloud_followers", "other_plays", "yearly_listeners", "intl_labels"];
+let statsAuto = null;
+const num = (n) => (n == null ? "—" : Math.round(n).toLocaleString("es-AR"));
+
+function readStatsForm() {
+  const row = {};
+  for (const f of STAT_FIELDS) row[f] = Math.max(0, Math.round(Number(statsForm.elements[f].value) || 0));
+  return row;
+}
+
+function renderStatsPreview() {
+  if (!statsAuto) return;
+  const row = readStatsForm();
+  const s = computeStats(row, statsAuto);
+  const a = statsAuto;
+  const auto = (v, label) => (v ? `${num(v)} de ${label}` : `${label}: todavía sin dato (se muestra el número anterior)`);
+  $("[data-stats-preview]").innerHTML = `
+    <p><strong>Así se ve en la home:</strong></p>
+    <p>${num(s.years)}+ años en cabina</p>
+    <p>${num(s.followers)}+ seguidores <span class="admin-note">= Instagram + SoundCloud + ${esc(auto(a.spotifyFollowers, "Spotify"))} + ${esc(auto(a.youtubeSubscribers, "YouTube"))}</span></p>
+    <p>${num(s.plays)}+ reproducciones <span class="admin-note">= Spotify y otras + ${esc(auto(a.youtubeViews, "vistas de YouTube"))}</span></p>
+    <p>${num(s.listeners)}+ oyentes anuales · ${num(s.labels)}+ sellos internacionales</p>`;
+}
+
+async function loadStats() {
+  const box = $("[data-stats]");
+  const { row, auto } = await loadStatsSources(supabase);
+  statsAuto = auto;
+  if (!row) { box.hidden = false; $("[data-stats-preview]").textContent = "No pude leer los números (tabla site_stats)."; return; }
+  for (const f of STAT_FIELDS) statsForm.elements[f].value = row[f] ?? 0;
+  box.hidden = false;
+  renderStatsPreview();
+}
+
+statsForm?.addEventListener("input", renderStatsPreview);
+statsForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = statsForm.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  const { error } = await supabase.from("site_stats")
+    .update({ ...readStatsForm(), updated_at: new Date().toISOString() }).eq("id", 1);
+  btn.disabled = false;
+  if (error) { say(`No se pudo guardar: ${error.message}`, true); return; }
+  say("Números guardados. Ya se ven en la home.");
+  renderStatsPreview();
+});
+
 async function boot() {
   if (!hasSupabase() || !supabase) { say("Supabase no configurado.", true); return; }
   const { data: { session } } = await supabase.auth.getSession();
@@ -854,6 +904,7 @@ async function boot() {
     loadOverview().catch((e) => console.error("[admin] resumen", e)),
     reloadAll().then(() => loadShop()).catch((e) => console.error("[admin]", e)),
     loadSync().catch(() => {}),
+    loadStats().catch((e) => console.error("[admin] números", e)),
   ]);
 }
 

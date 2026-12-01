@@ -1,6 +1,6 @@
 // supabase/functions/finance-sheet/index.ts
 // Manda cada orden pagada como una fila a la planilla de finanzas de Manu
-// (pestaña "FREQUENCY LAB"), vía el Web App de Apps Script (apps_script/finanzas_lab.gs).
+// (pestaña "FREQUENCY LAB"), vía el Web App de Apps Script (scripts/finanzas/finanzas_lab.gs).
 // La llama pg_cron cada 5 min, solo si hay órdenes pagadas sin mandar.
 //
 //  · MercadoPago: antes de mandar se consulta el pago en MP para guardar

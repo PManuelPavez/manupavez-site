@@ -151,6 +151,7 @@ Cosas que actualizar vos mismo (sin llamarme):
 | **Nueva fecha en agenda** | Google Sheet de eventos (auto-sync) | Cuando cerrás una fecha |
 | **Nuevo release** | Supabase `home_releases` | Cuando sale un release |
 | **Nuevo video de set** | Sube a YouTube (auto-sync) | Después de cada gig grabado |
+| **Números de la home** (seguidores, reproducciones, oyentes) | Panel → "Números de la home". Spotify y YouTube se suman solos | Una vez por mes |
 | **Nuevo shared stage** | `index.html` línea ~250 (agregar `<li class="stage-item">`) | Cuando tocás con alguien nuevo relevante |
 | **Nuevo support internacional** | `index.html` en `.creds-hero__chips` | Cuando algún grande te apoya |
 

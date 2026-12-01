@@ -9,7 +9,7 @@
  * Nueva implementación → Aplicación web (Ejecutar como: yo · Acceso: cualquier usuario).
  *
  * API_KEY: en el repo va un marcador. La clave real está en
- * apps_script/finanzas_lab.local.gs (no se sube a GitHub) y en el secreto
+ * scripts/finanzas/finanzas_lab.local.gs (no se sube a GitHub) y en el secreto
  * FINANCE_SHEET_KEY de Supabase. Tienen que ser iguales.
  */
 

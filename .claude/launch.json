@@ -15,11 +15,11 @@
       "name": "nocache",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "/private/tmp/claude-501/-Users-manuelpavez-Documents-GitHub-manupavez-site/e37a18af-6327-41fa-8cf9-11decc865a61/scratchpad/nocache.py",
-        "5251",
+        "/private/tmp/claude-501/-Users-manuelpavez-Documents-GitHub-manupavez-site/7fe09a54-5ad2-49e2-bda9-a53b9bb745ad/scratchpad/nocache.py",
+        "5252",
         "/Users/manuelpavez/Documents/GitHub/manupavez-site"
       ],
-      "port": 5251
+      "port": 5252
     }
   ]
 }

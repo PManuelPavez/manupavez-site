@@ -33,4 +33,4 @@ supabase/.temp/
 .claude/settings.local.json
 
 # Apps Script con la clave real (se pega a mano en Google, nunca se commitea)
-apps_script/*.local.gs
+scripts/finanzas/*.local.gs
