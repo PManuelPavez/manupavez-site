@@ -1,21 +1,8 @@
-/* Panel admin del Lab — mínimo, monocromo, mismo sistema que el resto del sitio */
+/* Panel admin del Lab — dashboard: barra lateral arena + área de trabajo petróleo.
+   Colores de la marca (css/base.css): --c-ink, --c-sand, --c-teal, --c-lime. */
 body { background: var(--color-bg); color: var(--color-text); }
 
-.admin {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: clamp(24px, 4vw, 48px) 16px 64px;
-}
 
-.admin-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.admin-head h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); text-transform: uppercase; }
 .admin-kicker {
   margin: 0 0 6px;
   font-size: 0.72rem;
@@ -291,21 +278,6 @@ body { background: var(--color-bg); color: var(--color-text); }
   --a-ease: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-/* Encabezado fijo con desenfoque (overflow-x: hidden en body rompería el sticky) */
-body[data-page="admin"] { overflow-x: clip; }
-.admin-head {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  margin: 0 -16px 20px;
-  padding: 14px 16px;
-  border-bottom: 1px solid transparent;
-  background: rgba(5, 5, 9, 0.8);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-          backdrop-filter: saturate(1.4) blur(14px);
-  transition: border-color 0.3s ease;
-}
-.admin-head h1 { font-size: clamp(1.4rem, 3vw, 2rem); }
 .admin-sync {
   display: inline-flex;
   align-items: center;
@@ -466,50 +438,7 @@ body[data-page="admin"] { overflow-x: clip; }
 
 /* =================== Bloques del panel ===================
    Cada sección es una tarjeta con su título; arriba, accesos directos. */
-.admin-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 8px;
-}
-.admin-nav a {
-  padding: 7px 14px;
-  border: 1px solid var(--a-line-2);
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.admin-nav a:hover { color: #fff; border-color: rgba(89, 198, 186, 0.6); background: var(--a-teal-soft); }
 
-.admin-block {
-  margin-top: clamp(20px, 3vw, 28px);
-  padding: clamp(16px, 2.4vw, 24px);
-  border: 1px solid var(--a-line-2);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.02);
-  scroll-margin-top: 96px;
-  animation: admin-rise 0.6s var(--a-ease) both;
-}
-.admin-block__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--a-line-2);
-}
-.admin-block__title {
-  margin: 0;
-  font-size: clamp(1.05rem, 2vw, 1.3rem);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
 .admin-block .admin-table-wrap { box-shadow: none; }
 .admin-block .admin-pinbar { margin-bottom: 0; }
 .admin-block .admin-h3:first-child { margin-top: 0; }
@@ -605,9 +534,7 @@ body[data-page="admin"] { overflow-x: clip; }
 }
 
 @media (max-width: 640px) {
-  .admin-head { align-items: flex-start; }
   .admin-icon span { display: none; }
-  .admin-head__actions { width: 100%; justify-content: space-between; }
   .admin-table th, .admin-table td { padding: 10px 12px; }
 }
 
@@ -629,3 +556,344 @@ body[data-page="admin"] { overflow-x: clip; }
 .ov-links a { display: grid; gap: 2px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); color: inherit; text-decoration: none; }
 .ov-links a:hover, .ov-links a:focus-visible { border-color: var(--color-accent-2); }
 .ov-links span { font-size: 0.84rem; color: var(--color-text-muted); }
+
+/* =================== NIVEL 3: dashboard ===================
+   Barra lateral color arena (la misma franja arena de la home) y área de trabajo
+   petróleo. Se ve UNA sección a la vez (js: showView, según el #hash).
+   Lo único llamativo es la barra lateral; el resto queda quieto y ordenado. */
+.dash {
+  --s-ink: var(--c-ink, #10232a);
+  --s-ink-2: var(--c-ink-2, #17323b);
+  --s-ink-3: var(--c-ink-3, #21424d);
+  --s-sand: var(--c-sand, #e8e2d4);
+  --s-sand-2: var(--c-sand-2, #d9d1bf);
+  --s-sand-muted: var(--c-sand-muted, #4a5a5c);
+  --s-lime: var(--c-lime, #e9ff6b);
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body[data-page="admin"] { background: var(--s-ink, #10232a); }
+
+/* Barra lateral */
+.dash-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 22px 14px 18px;
+  background: var(--s-sand);
+  color: var(--s-ink);
+}
+.dash-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 8px 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.dash-brand img { filter: brightness(0); opacity: 0.88; }
+.dash-brand span { display: grid; line-height: 1.1; font-size: 0.8rem; color: var(--s-sand-muted); }
+.dash-brand strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+  color: var(--s-ink);
+}
+
+.dash-nav { display: flex; flex-direction: column; gap: 2px; }
+.dash-nav[hidden] { display: none; }
+.dash-nav__group {
+  margin: 16px 0 4px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--s-sand-muted);
+}
+.dash-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--s-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.dash-nav a:hover { background: var(--s-sand-2); }
+.dash-nav a.is-current {
+  background: var(--s-ink);
+  color: var(--s-sand);
+  font-weight: 650;
+}
+.dash-nav__out::after { content: "↗"; font-size: 0.85em; color: var(--s-sand-muted); }
+.dash-count {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--s-lime);
+  color: var(--s-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.dash-count[hidden] { display: none; }
+.dash-side__foot {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 14px 12px 0;
+  border-top: 1px solid rgba(16, 35, 42, 0.14);
+}
+.dash-side__foot a { color: var(--s-sand-muted); font-size: 0.85rem; text-decoration: none; }
+.dash-side__foot a:hover { color: var(--s-ink); text-decoration: underline; text-underline-offset: 3px; }
+.dash-side :is(a, button):focus-visible { outline: 2px solid var(--s-ink); outline-offset: 2px; }
+
+/* Área de trabajo */
+.dash-main {
+  min-width: 0;
+  padding: 0 clamp(16px, 3.2vw, 44px) 72px;
+}
+.dash-main > * { max-width: 1240px; }
+.dash-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 8px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--a-line-2);
+  background: rgba(16, 35, 42, 0.9);
+  -webkit-backdrop-filter: saturate(1.3) blur(12px);
+          backdrop-filter: saturate(1.3) blur(12px);
+}
+.dash-top__title {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 800;
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+/* Secciones: una por vez, sin tarjeta alrededor (la página ES la sección) */
+.admin-block {
+  padding: 22px 0 0;
+  scroll-margin-top: 96px;
+}
+.admin-block:not(.is-current) { display: none; }
+[data-admin-shop]:not([hidden]) { display: contents; }
+.admin-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.admin-block__head:not(:has(button, a)) { display: none; }
+/* El título de la sección va arriba, en la barra (data-view-title) */
+.admin-block__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.admin-block > .admin-note:first-of-type,
+.admin-block__head + .admin-note {
+  max-width: 70ch;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Tablas: superficie apenas más clara que el fondo */
+.dash .admin-table-wrap {
+  border-radius: 12px;
+  background: var(--s-ink-2);
+  animation: none;
+}
+.dash .admin-table thead th {
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+
+/* Formularios: herramienta de trabajo, campos rectos */
+.dash .admin-linkform,
+.dash .admin-pinbar,
+.dash .admin-markpaid,
+.dash .admin-linkresult {
+  border-radius: 12px;
+  background: var(--s-ink-2);
+}
+.dash .admin-linkresult { border-color: rgba(89, 198, 186, 0.4); }
+.dash :is(.admin-linkform, .admin-linkresult, .admin-email, .admin-price, .admin-sessions__form) :is(input:not([type="checkbox"]), select),
+.dash .admin-pin input {
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.dash .admin-linkform label { font-size: 0.82rem; }
+.dash .admin-linkform select { padding-right: 34px; }
+
+/* Acción principal: el lima de la marca (como BOOKING en la home) */
+.dash .mp-btn.primary {
+  background: var(--s-lime);
+  border-color: var(--s-lime);
+  color: var(--s-ink);
+  font-weight: 700;
+}
+.dash .mp-btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+
+/* Resumen: una franja de indicadores unidos, no tarjetas sueltas */
+.dash .ov-grid {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--a-line-2);
+  border-radius: 12px;
+  background: var(--a-line-2);
+}
+.dash .ov-card {
+  border: 0;
+  border-radius: 0;
+  padding: 18px 18px 16px;
+  background: var(--s-ink-2);
+}
+.dash .ov-card h3 {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
+}
+.dash .ov-big {
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 700;
+  font-variation-settings: "wdth" 72;
+  letter-spacing: -0.01em;
+}
+.dash .ov-sub {
+  margin: 32px 0 10px;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
+}
+.dash .ov-links {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--a-line-2);
+  border-radius: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.dash .ov-links a {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--a-line);
+  padding: 12px 16px;
+  transition: background-color 0.15s ease;
+}
+.dash .ov-links a:hover,
+.dash .ov-links a:focus-visible { background: var(--s-ink-2); }
+
+.dash .admin-h3 { letter-spacing: 0; text-transform: none; font-size: 0.95rem; color: var(--color-text); }
+
+/* Celular y tablet: la barra lateral pasa arriba, con las secciones en una fila */
+@media (max-width: 900px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .dash-side {
+    z-index: 30;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    overflow: visible;
+    padding: 10px 12px;
+  }
+  .dash-brand { flex: none; padding: 0; }
+  .dash-brand span { display: none; }
+  .dash-nav {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .dash-nav::-webkit-scrollbar { display: none; }
+  .dash-nav__group, .dash-side__foot { display: none; }
+  .dash-nav a { flex: none; min-height: 38px; white-space: nowrap; font-size: 0.9rem; }
+  .dash-top { position: static; padding-top: 16px; }
+}
+
+/* Ajustes del dashboard */
+.dash .admin-msg:empty,
+.dash .admin-msg[hidden] { display: none; }
+.dash .ov-grid { gap: 0; background: var(--s-ink-2); }
+.dash .ov-card { box-shadow: 1px 1px 0 var(--a-line-2); }
+.dash .mp-btn.small { letter-spacing: 0.12em; }
+
+/* Consultas, fechas ocupadas y fans */
+.dash .admin-busyform { margin-bottom: 18px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.dash .admin-busyform__note { grid-column: span 2; }
+.dash .admin-busyform .admin-note { margin: 0; font-size: 0.75rem; }
+@media (max-width: 560px) { .dash .admin-busyform__note { grid-column: auto; } }
+
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+.admin-search {
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--a-line-2);
+  border-radius: 8px;
+  background: var(--s-ink-2, #17323b);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.admin-search:focus-visible { outline: 2px solid var(--c-teal, #59c6ba); outline-offset: 1px; }
+.admin-toolbar__count { margin-left: auto; font-size: 0.82rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.admin-toolbar__check { display: inline-flex; gap: 8px; align-items: center; font-size: 0.85rem; cursor: pointer; }
+.admin-toolbar__check input { accent-color: var(--c-teal, #59c6ba); width: 16px; height: 16px; }
+
+.admin-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--a-line);
+  color: var(--color-text-muted);
+}
+.admin-tag.is-on { background: rgba(89, 198, 186, 0.16); color: var(--c-teal, #59c6ba); }
+.admin-tag.is-warn { background: rgba(255, 140, 120, 0.16); color: #ff9c8a; }
+
+.admin-cell-msg { max-width: 38ch; white-space: pre-line; font-size: 0.85rem; line-height: 1.45; }
+.admin-cell-actions { text-align: right; width: 1%; white-space: nowrap; }
+.admin-empty { padding: 28px 16px !important; text-align: center; color: var(--color-text-muted); }
+.admin-table tr.is-off > * { opacity: 0.5; }
+.admin-table small a { color: inherit; text-decoration: underline; text-decoration-color: var(--a-line-2); text-underline-offset: 2px; }

@@ -787,8 +787,10 @@ const QUICK_LINKS = [
   ["#alumnos", "Alumnos del Lab", "Acceso, PIN y seguimiento"],
   ["#pedidos", "Pedidos del shop", "Marcar transferencias como pagadas"],
   ["#link-especial", "Link de pago especial", "Precio a medida para un alumno"],
-  ["booking.html", "Booking", "La página pública con el calendario de fechas ocupadas"],
-  [SB_EDITOR, "Base de datos", "Fechas ocupadas (booking_busy), fans, consultas del Lab (lab_leads)"],
+  ["#consultas", "Consultas del Lab", "Quién aplicó y si ya le salió el mail de seguimiento"],
+  ["#fechas", "Fechas ocupadas", "Marcar o liberar días del calendario de booking"],
+  ["#fans", "Fans", "La lista de suscriptos, con buscador y descarga"],
+  [SB_EDITOR, "Base de datos", "La pantalla técnica de Supabase, para casos raros"],
 ];
 
 const dayLabel = (d) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" });
@@ -811,6 +813,7 @@ async function loadOverview() {
 
   const { data: o, error } = await supabase.rpc("admin_overview");
   if (error || !o) { $("[data-ov-cards]").innerHTML = `<p class="admin-note">No se pudo cargar el resumen.</p>`; return; }
+  setNavCount("pedidos", o.shop_pending ?? 0);
 
   const cards = (o.events || []).map((ev) => {
     const used = (ev.tickets || 0) + (ev.guests || 0);
@@ -823,13 +826,13 @@ async function loadOverview() {
   });
   cards.push(ovCard("Consultas del Lab", String(o.leads_30d ?? 0),
     ["en los últimos 30 días", o.followups_pending ? `${o.followups_pending} sin seguimiento todavía` : "Seguimientos al día"],
-    [[`${SB_EDITOR}`, "VER CONSULTAS"], ["#alumnos", "ALUMNOS"]]));
+    [["#consultas", "VER CONSULTAS"], ["#alumnos", "ALUMNOS"]]));
   cards.push(ovCard("Fans", String(o.fans ?? 0),
     [o.fans_7d ? `+${o.fans_7d} esta semana` : "Sin altas esta semana"],
-    [[SB_EDITOR, "VER LISTA"]]));
+    [["#fans", "VER LISTA"]]));
   cards.push(ovCard("Booking", `${o.busy_days_90 ?? 0} días ocupados`,
     ["próximos 90 días", (o.next_busy || []).length ? `Próximos: ${(o.next_busy || []).slice(0, 3).map(dayLabel).join(", ")}` : "Sin fechas ocupadas cargadas"],
-    [["booking.html", "VER CALENDARIO"], [SB_EDITOR, "CARGAR FECHAS"]]));
+    [["#fechas", "CARGAR FECHAS"], ["booking.html", "VER CALENDARIO"]]));
   cards.push(ovCard("Shop", `${o.shop_pending ?? 0} pendientes`,
     [`${o.shop_paid_30d ?? 0} pagados en los últimos 30 días`],
     [["#pedidos", "VER PEDIDOS"]]));
@@ -885,6 +888,193 @@ statsForm?.addEventListener("submit", async (e) => {
   renderStatsPreview();
 });
 
+// ── Consultas del Lab (lab_leads, solo lectura) ──
+const leadsRowsEl = $("[data-leads-rows]");
+const leadsSearch = $("[data-leads-search]");
+let leads = [];
+const SOURCE_LABEL = { aplicar: "Aplicar al Lab", clinicas: "Clínicas", tickets: "Entradas", waitlist: "Lista de espera", web: "Web" };
+// Las consultas guardan "page:aplicar · source:instagram": mostramos la página (y de dónde vino)
+const srcLabel = (s) => {
+  if (!s) return "—";
+  const page = /page:([\w-]+)/.exec(s)?.[1];
+  const from = /source:([\w-]+)/.exec(s)?.[1];
+  if (page) return `${SOURCE_LABEL[page] || page}${from ? ` (${from})` : ""}`;
+  return SOURCE_LABEL[s] || s;
+};
+const matches = (q, ...fields) => !q || fields.some((f) => String(f ?? "").toLowerCase().includes(q));
+
+function followupCell(l) {
+  if (l.followup_sent_at) return `Mail enviado<small>${esc(fmt(l.followup_sent_at))}</small>`;
+  if (l.followup_error) return `<span class="admin-tag is-warn">No salió</span><small>${esc(l.followup_error)}</small>`;
+  const d = daysSince(l.created_at);
+  if (d != null && d >= 7) return `<span class="admin-tag">Sin mail</span><small>Pasó la ventana de 7 días</small>`;
+  if (d != null && d >= 3) return `<span class="admin-tag is-on">Sale hoy o mañana</span>`;
+  return `<span class="admin-tag is-on">Pendiente</span><small>Sale a los 3 días si no compra</small>`;
+}
+
+function renderLeads() {
+  const q = (leadsSearch?.value || "").trim().toLowerCase();
+  const list = leads.filter((l) => matches(q, l.name, l.email, l.message, l.goal, l.level));
+  $("[data-leads-count]").textContent = q ? `${list.length} de ${leads.length}` : `${leads.length} consultas`;
+  leadsRowsEl.innerHTML = list.length ? list.map((l) => `<tr>
+      <th scope="row">${esc(l.name || "Sin nombre")}<small><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></small></th>
+      <td>${esc(l.level || "—")}<small>${esc(l.goal || "")}</small></td>
+      <td class="admin-cell-msg">${esc(l.message || "—")}</td>
+      <td>${esc(fmt(l.created_at))}<small>${esc(agoLabel(daysSince(l.created_at)))} · ${esc(srcLabel(l.source))}</small></td>
+      <td>${followupCell(l)}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="5" class="admin-empty">${q ? "Ninguna consulta coincide con la búsqueda." : "Todavía no llegó ninguna consulta."}</td></tr>`;
+}
+
+async function loadLeads() {
+  const { data, error } = await supabase.from("lab_leads")
+    .select("id,name,email,level,goal,message,source,created_at,followup_sent_at,followup_error")
+    .order("created_at", { ascending: false }).limit(300);
+  $("[data-leads]").hidden = false;
+  if (error) { leadsRowsEl.innerHTML = `<tr><td colspan="5" class="admin-empty">No se pudieron cargar las consultas.</td></tr>`; return; }
+  leads = data || [];
+  setNavCount("consultas", leads.filter((l) => (daysSince(l.created_at) ?? 99) <= 7).length, "nuevas esta semana");
+  renderLeads();
+}
+leadsSearch?.addEventListener("input", renderLeads);
+
+// ── Fechas ocupadas (booking_busy) ──
+const busyForm = $("[data-busy-form]");
+const busyRowsEl = $("[data-busy-rows]");
+const todayISO = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+let busy = [];
+
+function renderBusy() {
+  busyRowsEl.innerHTML = busy.length ? busy.map((b) => `<tr>
+      <th scope="row">${esc(dayLabel(b.day))}<small>${esc(fmtDateOnly(b.day))}</small></th>
+      <td>${esc(b.note || "—")}</td>
+      <td class="admin-cell-actions"><button type="button" class="mp-btn ghost small" data-busy-free="${esc(b.day)}">LIBERAR</button></td>
+    </tr>`).join("")
+    : `<tr><td colspan="3" class="admin-empty">No tenés fechas ocupadas cargadas. En la web todo aparece libre.</td></tr>`;
+}
+
+async function loadBusy() {
+  const { data, error } = await supabase.from("booking_busy").select("day,note").gte("day", todayISO()).order("day");
+  $("[data-busy]").hidden = false;
+  if (error) { busyRowsEl.innerHTML = `<tr><td colspan="3" class="admin-empty">No se pudieron cargar las fechas.</td></tr>`; return; }
+  busy = data || [];
+  renderBusy();
+}
+
+if (busyForm) busyForm.elements.from.min = busyForm.elements.to.min = todayISO();
+busyForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const from = busyForm.elements.from.value;
+  const to = busyForm.elements.to.value || from;
+  const note = busyForm.elements.note.value.trim() || null;
+  if (!from) { say("Elegí al menos un día.", true); return; }
+  if (to < from) { say("La fecha «hasta» tiene que ser igual o posterior a «desde».", true); return; }
+  const days = [];
+  for (let d = new Date(`${from}T12:00:00`); d <= new Date(`${to}T12:00:00`); d.setDate(d.getDate() + 1)) {
+    days.push(d.toLocaleDateString("en-CA"));
+    if (days.length > 120) { say("Máximo 120 días de una vez.", true); return; }
+  }
+  const btn = busyForm.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  const { error } = await supabase.from("booking_busy").upsert(days.map((day) => ({ day, note })), { onConflict: "day" });
+  btn.disabled = false;
+  if (error) { say(`No se pudo guardar: ${error.message}`, true); return; }
+  busyForm.reset();
+  say(days.length === 1 ? "Día marcado como ocupado." : `${days.length} días marcados como ocupados.`);
+  loadBusy();
+});
+busyRowsEl?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-busy-free]");
+  if (!btn) return;
+  btn.disabled = true;
+  const { error } = await supabase.from("booking_busy").delete().eq("day", btn.dataset.busyFree);
+  if (error) { btn.disabled = false; say(`No se pudo liberar: ${error.message}`, true); return; }
+  say("Fecha liberada: ya aparece disponible en la web.");
+  busy = busy.filter((b) => b.day !== btn.dataset.busyFree);
+  renderBusy();
+});
+
+// ── Fans (solo lectura + descarga) ──
+const fansRowsEl = $("[data-fans-rows]");
+const fansSearch = $("[data-fans-search]");
+const fansUnsub = $("[data-fans-unsub]");
+let fans = [];
+
+function renderFans() {
+  const q = (fansSearch?.value || "").trim().toLowerCase();
+  const active = fans.filter((f) => !f.unsubscribed_at);
+  const base = fansUnsub?.checked ? fans : active;
+  const list = base.filter((f) => matches(q, f.name, f.email, f.city, f.event_slug));
+  const bajas = fans.length - active.length;
+  $("[data-fans-count]").textContent = `${active.length} suscriptos${bajas ? ` · ${bajas} bajas` : ""}${q ? ` · ${list.length} coinciden` : ""}`;
+  fansRowsEl.innerHTML = list.length ? list.map((f) => `<tr${f.unsubscribed_at ? ' class="is-off"' : ""}>
+      <th scope="row">${esc(f.name || "Sin nombre")}<small><a href="mailto:${esc(f.email)}">${esc(f.email)}</a>${f.phone ? ` · ${esc(f.phone)}` : ""}</small></th>
+      <td>${esc(f.city || "—")}</td>
+      <td>${esc(srcLabel(f.source))}<small>${esc(f.event_slug || "")}</small></td>
+      <td>${esc(fmt(f.created_at))}${f.unsubscribed_at ? `<small>Se dio de baja el ${esc(fmt(f.unsubscribed_at))}</small>` : ""}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="4" class="admin-empty">${q ? "Ningún fan coincide con la búsqueda." : "Todavía no hay fans en la lista."}</td></tr>`;
+}
+
+async function loadFans() {
+  const { data, error } = await supabase.from("fans")
+    .select("email,name,phone,city,source,event_slug,created_at,unsubscribed_at")
+    .order("created_at", { ascending: false }).limit(5000);
+  $("[data-fans]").hidden = false;
+  if (error) { fansRowsEl.innerHTML = `<tr><td colspan="4" class="admin-empty">No se pudo cargar la lista.</td></tr>`; return; }
+  fans = data || [];
+  renderFans();
+}
+fansSearch?.addEventListener("input", renderFans);
+fansUnsub?.addEventListener("change", renderFans);
+
+$("[data-fans-csv]")?.addEventListener("click", () => {
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = fans.filter((f) => !f.unsubscribed_at)
+    .map((f) => [f.name, f.email, f.phone, f.city, srcLabel(f.source), f.event_slug, fmt(f.created_at)].map(cell).join(","));
+  if (!rows.length) { say("No hay fans suscriptos para descargar.", true); return; }
+  const csv = "﻿" + ["Nombre,Email,Teléfono,Ciudad,Cómo llegó,Evento,Alta", ...rows].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `fans-${todayISO()}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ── Vista: una sección a la vez, según el #hash (#resumen, #alumnos, #pedidos…) ──
+const VIEW_DEFAULT = "resumen";
+function showView() {
+  const views = [...document.querySelectorAll(".admin-block[id]")];
+  const id = decodeURIComponent((location.hash || "").slice(1));
+  const target = views.find((v) => v.id === id) || views.find((v) => v.id === VIEW_DEFAULT);
+  if (!target) return;
+  views.forEach((v) => v.classList.toggle("is-current", v === target));
+  document.querySelectorAll("[data-view-link]").forEach((a) => {
+    const on = a.getAttribute("href") === `#${target.id}`;
+    a.classList.toggle("is-current", on);
+    if (on) {
+      a.setAttribute("aria-current", "page");
+      // En celular la lista es una fila con scroll: que se vea la sección actual
+      const nav = a.parentElement;
+      if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 12, behavior: "smooth" });
+    } else a.removeAttribute("aria-current");
+  });
+  const title = target.querySelector(".admin-block__title")?.textContent.trim() || "Panel del Lab";
+  $("[data-view-title]").textContent = title;
+  document.title = `${title} — Panel Lab`;
+}
+window.addEventListener("hashchange", () => { showView(); window.scrollTo({ top: 0 }); });
+showView();
+
+// Contador en la barra lateral (ej. pedidos pendientes)
+function setNavCount(key, n, what = "pendientes") {
+  const el = document.querySelector(`[data-nav-count="${key}"]`);
+  if (!el) return;
+  el.textContent = String(n);
+  el.hidden = !(Number(n) > 0);
+  el.setAttribute("aria-label", `${n} ${what}`);
+}
+
 async function boot() {
   if (!hasSupabase() || !supabase) { say("Supabase no configurado.", true); return; }
   const { data: { session } } = await supabase.auth.getSession();
@@ -899,12 +1089,16 @@ async function boot() {
   pinbar.hidden = false;
   shopEl.hidden = false;
   $("[data-admin-nav]").hidden = false;
+  showView(); // ahora que la barra se ve, ubicar la sección actual
   // El shop usa la lista de alumnos (selector del link de pago): primero alumnos
   await Promise.all([
     loadOverview().catch((e) => console.error("[admin] resumen", e)),
     reloadAll().then(() => loadShop()).catch((e) => console.error("[admin]", e)),
     loadSync().catch(() => {}),
     loadStats().catch((e) => console.error("[admin] números", e)),
+    loadLeads().catch((e) => console.error("[admin] consultas", e)),
+    loadBusy().catch((e) => console.error("[admin] fechas", e)),
+    loadFans().catch((e) => console.error("[admin] fans", e)),
   ]);
 }
 

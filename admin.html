@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050711" />
   <link rel="icon" type="image/png" href="logos/mp-cubo.png" />
   <link rel="apple-touch-icon" href="logos/apple-touch-icon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages/admin.css" />
@@ -18,29 +18,54 @@
   <script type="module" src="js/pages/admin.js"></script>
 </head>
 <body data-page="admin">
-  <main class="admin" data-admin>
-    <header class="admin-head">
-      <div>
-        <p class="admin-kicker">Frequency Lab</p>
-        <h1>Panel del Lab</h1>
-      </div>
-      <div class="admin-head__actions" data-admin-actions hidden>
-        <span class="admin-sync" data-sync-status>—</span>
-        <button type="button" class="mp-btn ghost small" data-sync>SINCRONIZAR NOTION</button>
-      </div>
-    </header>
+  <div class="dash">
+    <aside class="dash-side" aria-label="Panel">
+      <a class="dash-brand" href="#resumen">
+        <img src="logos/mp-cubo.png" alt="" width="34" height="34" />
+        <span><strong>Panel</strong> Frequency Lab</span>
+      </a>
 
-    <p class="admin-msg" data-admin-msg role="status" aria-live="polite">Verificando acceso…</p>
+      <nav class="dash-nav" data-admin-nav hidden aria-label="Secciones del panel">
+        <a href="#resumen" data-view-link>Resumen</a>
 
-    <nav class="admin-nav" data-admin-nav hidden aria-label="Secciones del panel">
-      <a href="#resumen">Resumen</a>
-      <a href="#alumnos">Alumnos</a>
-      <a href="#pedidos">Pedidos</a>
-      <a href="#productos">Productos y servicios</a>
-      <a href="#link-especial">Link especial</a>
-      <a href="#numeros">Números de la home</a>
-      <a href="#mi-acceso">Mi acceso</a>
-    </nav>
+        <p class="dash-nav__group">Lab</p>
+        <a href="#alumnos" data-view-link>Alumnos</a>
+        <a href="#consultas" data-view-link>Consultas <span class="dash-count" data-nav-count="consultas" hidden></span></a>
+
+        <p class="dash-nav__group">Shop</p>
+        <a href="#pedidos" data-view-link>Pedidos <span class="dash-count" data-nav-count="pedidos" hidden></span></a>
+        <a href="#productos" data-view-link>Productos y servicios</a>
+        <a href="#link-especial" data-view-link>Link de pago especial</a>
+
+        <p class="dash-nav__group">Booking</p>
+        <a href="#fechas" data-view-link>Fechas ocupadas</a>
+        <a href="booking.html" class="dash-nav__out" target="_blank" rel="noopener">Calendario público</a>
+
+        <p class="dash-nav__group">Web</p>
+        <a href="#numeros" data-view-link>Números de la home</a>
+        <a href="#fans" data-view-link>Fans</a>
+        <a href="ventas.html" class="dash-nav__out">Ventas de entradas</a>
+
+        <p class="dash-nav__group">Cuenta</p>
+        <a href="#mi-acceso" data-view-link>Mi acceso</a>
+      </nav>
+
+      <div class="dash-side__foot">
+        <a href="alumnos.html">Espacio de alumnos</a>
+        <a href="index.html" target="_blank" rel="noopener">Ver la web</a>
+      </div>
+    </aside>
+
+    <main class="admin dash-main" data-admin>
+      <header class="admin-head dash-top">
+        <h1 class="dash-top__title" data-view-title>Panel del Lab</h1>
+        <div class="admin-head__actions" data-admin-actions hidden>
+          <span class="admin-sync" data-sync-status>—</span>
+          <button type="button" class="mp-btn ghost small" data-sync>Sincronizar Notion</button>
+        </div>
+      </header>
+
+      <p class="admin-msg" data-admin-msg role="status" aria-live="polite">Verificando acceso…</p>
 
     <!-- ── RESUMEN: todo de un vistazo, con accesos directos ── -->
     <section class="admin-block admin-overview" id="resumen" data-overview hidden aria-labelledby="resumen-title">
@@ -217,6 +242,85 @@
       <div class="admin-linkresult" data-stats-preview></div>
     </section>
 
+    <!-- ── CONSULTAS DEL LAB (lab_leads, solo lectura) ── -->
+    <section class="admin-block" id="consultas" data-leads hidden aria-labelledby="consultas-title">
+      <header class="admin-block__head">
+        <h2 id="consultas-title" class="admin-block__title">Consultas</h2>
+      </header>
+      <p class="admin-note">Las aplicaciones que llegan desde /aplicar y /clinicas. A los 3 días sale solo un mail de seguimiento si la persona no compró nada.</p>
+      <div class="admin-toolbar">
+        <input type="search" class="admin-search" data-leads-search placeholder="Buscar por nombre, email o mensaje" aria-label="Buscar consultas" />
+        <span class="admin-toolbar__count" data-leads-count></span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-table--leads">
+          <thead>
+            <tr>
+              <th scope="col">Persona</th>
+              <th scope="col">Nivel y objetivo</th>
+              <th scope="col">Mensaje</th>
+              <th scope="col">Llegó</th>
+              <th scope="col">Seguimiento</th>
+            </tr>
+          </thead>
+          <tbody data-leads-rows></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── FECHAS OCUPADAS (booking_busy) ── -->
+    <section class="admin-block" id="fechas" data-busy hidden aria-labelledby="fechas-title">
+      <header class="admin-block__head">
+        <h2 id="fechas-title" class="admin-block__title">Fechas ocupadas</h2>
+      </header>
+      <p class="admin-note">Los días que marques acá aparecen ocupados en el calendario de <a href="booking.html" target="_blank" rel="noopener">booking</a>. La nota es solo para vos: la web nunca la muestra.</p>
+      <form class="admin-linkform admin-busyform" data-busy-form novalidate>
+        <label>Desde <input name="from" type="date" required /></label>
+        <label>Hasta <span class="admin-note">(opcional, para varios días)</span> <input name="to" type="date" /></label>
+        <label class="admin-busyform__note">Nota privada <input name="note" type="text" maxlength="200" placeholder="Ej: fecha en Rosario, vacaciones" /></label>
+        <button type="submit" class="mp-btn primary small">MARCAR OCUPADO</button>
+      </form>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Día</th>
+              <th scope="col">Nota</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody data-busy-rows></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── FANS (lista con consentimiento, solo lectura) ── -->
+    <section class="admin-block" id="fans" data-fans hidden aria-labelledby="fans-title">
+      <header class="admin-block__head">
+        <h2 id="fans-title" class="admin-block__title">Fans</h2>
+        <button type="button" class="mp-btn ghost small" data-fans-csv>DESCARGAR LISTA</button>
+      </header>
+      <p class="admin-note">Gente que aceptó recibir novedades al comprar entradas, anotarse en la lista de espera o desde la web. La descarga trae solo a quienes siguen suscriptos.</p>
+      <div class="admin-toolbar">
+        <input type="search" class="admin-search" data-fans-search placeholder="Buscar por nombre, email o ciudad" aria-label="Buscar fans" />
+        <label class="admin-toolbar__check"><input type="checkbox" data-fans-unsub /> Mostrar bajas</label>
+        <span class="admin-toolbar__count" data-fans-count></span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Fan</th>
+              <th scope="col">Ciudad</th>
+              <th scope="col">Cómo llegó</th>
+              <th scope="col">Alta</th>
+            </tr>
+          </thead>
+          <tbody data-fans-rows></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ── MI ACCESO ── -->
     <section class="admin-block" id="mi-acceso" data-admin-pinbar hidden aria-labelledby="acceso-title">
       <header class="admin-block__head">
@@ -233,7 +337,7 @@
       </div>
     </section>
 
-    <p class="admin-foot"><a href="alumnos.html">← Ir al espacio de alumnos</a></p>
-  </main>
+    </main>
+  </div>
 </body>
 </html>
