@@ -36,6 +36,9 @@ async function hydratePhotos(slides) {
 }
 
 async function hydrateDownload(a) {
+  // Si el HTML ya trae el zip del sitio, ese manda (Supabase solo como respaldo).
+  const current = a.getAttribute("href") || "";
+  if (current && current !== "#") return;
   try {
     const url = await getPresskitDownload();
     if (url) a.setAttribute("href", url);
