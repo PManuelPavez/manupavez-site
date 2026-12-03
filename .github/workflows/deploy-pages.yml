@@ -37,7 +37,7 @@ jobs:
           mkdir _site
           # Páginas + datos que la web lee
           cp ./*.html CNAME eventos.json robots.txt sitemap.xml _site/
-          cp -R css js img logos data en beat video _site/
+          cp -R css js img logos data en beat video descargas _site/
           # Basura de macOS
           find _site -name '.DS_Store' -delete
           # Sin Jekyll: se sirve tal cual (más rápido y predecible)
