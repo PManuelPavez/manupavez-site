@@ -34,3 +34,7 @@ supabase/.temp/
 
 # Apps Script con la clave real (se pega a mano en Google, nunca se commitea)
 scripts/finanzas/*.local.gs
+
+# Descargas: solo se sube el zip (si lo descomprimís acá, la carpeta no se sube)
+descargas/*
+!descargas/*.zip
