@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
 
   <title>Frequency Lab — Manu Pavez</title>
-  <meta name="description" content="Frequency Lab: mentorías para DJs y productores que quieren transformar su criterio, sonido y decisiones." />
-  <meta name="theme-color" content="#050711" />
+  <meta name="description" content="Mentoría 1:1 para productores con Manu Pavez: sesiones sobre tus tracks, mezcla, master y estrategia de envío a sellos. Cupos limitados." />
+  <meta name="theme-color" content="#0a0a0a" />
   <meta name="author" content="Manu Pavez" />
   <link rel="canonical" href="https://manupavez.com/clinicas.html" />
   <link rel="icon" type="image/png" href="logos/mp-cubo.png" />
@@ -15,7 +15,7 @@
   <!-- Open Graph -->
   <meta property="og:site_name" content="Manu Pavez" />
   <meta property="og:title" content="Frequency Lab — Manu Pavez" />
-  <meta property="og:description" content="Mentorías para DJs y productores que quieren transformar su criterio, sonido y decisiones." />
+  <meta property="og:description" content="Mentoría 1:1 para productores con Manu Pavez: sesiones sobre tus tracks, mezcla, master y estrategia de envío a sellos. Cupos limitados." />
   <meta property="og:url" content="https://manupavez.com/clinicas.html" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/scrollytelling.css" />
   <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/pages/lab.css" />
 
   <!-- Scrollytelling: smooth scroll (Lenis) + animaciones (GSAP/ScrollTrigger).
        defer ANTES de los módulos para que window.gsap/Lenis existan al arrancar main.js. -->
@@ -88,8 +89,10 @@
       <ul class="mobile-nav-list">
         <li><a href="index.html#inicio">INICIO</a></li>
         <li><a href="index.html#musica">MÚSICA</a></li>
+        <li><a href="index.html#en-vivo">FECHAS</a></li>
         <li><a href="clinicas.html" aria-current="page">FREQUENCY LAB</a></li>
         <li><a href="bio.html">SOBRE MANU</a></li>
+        <li><a href="presskit.html">PRESSKIT</a></li>
         <li><a href="index.html#booking">BOOKING</a></li>
       </ul>
     </nav>
@@ -99,8 +102,10 @@
         <ul class="mobile-nav-list">
           <li><a href="index.html#inicio">INICIO</a></li>
           <li><a href="index.html#musica">MÚSICA</a></li>
-          <li><a href="clinicas.html">FREQUENCY LAB</a></li>
+          <li><a href="index.html#en-vivo">FECHAS</a></li>
+          <li><a href="clinicas.html" aria-current="page">FREQUENCY LAB</a></li>
           <li><a href="bio.html">SOBRE MANU</a></li>
+          <li><a href="presskit.html">PRESSKIT</a></li>
           <li><a href="index.html#booking">BOOKING</a></li>
         </ul>
       </nav>
@@ -110,484 +115,193 @@
   <!-- MAIN -->
   <main id="main-content">
 
-    <!-- HERO -->
+    <!-- PORTADA: qué es, cuánto sale y el botón para entrar -->
     <section class="section section-centered lab-hero-section">
-      <header class="lab-hero mp-bleed lab-bleed" aria-labelledby="lab-title">
+      <header class="lab-hero mp-bleed lab-bleed lx-hero" aria-labelledby="lab-title">
         <img class="mp-bleed__img" src="img/lab/estudio.webp" alt="" width="2000" height="1116" fetchpriority="high" decoding="async" />
         <div class="mp-bleed__head">
-
-        <p class="lab-hero-eyebrow">Mentoría 1:1 · DJs y productores</p>
-        <h1 id="lab-title">FREQUENCY LAB</h1>
-
-        <div class="lab-wave" aria-hidden="true">
-          <span></span>
-        </div>
-
-        <p class="lab-lead">
-          Si no podés terminar tracks, no es falta de ideas.
-        </p>
-        <p class="lab-lead">
-          <strong>Es falta de criterio.</strong>
-        </p>
-
-        <div class="hero-ctas">
-          <a href="#reservar" class="mp-btn primary">QUIERO CAMBIAR ESTO</a>
-          <a href="#metodo" class="mp-btn ghost">CÓMO FUNCIONA</a>
-        </div>
-
-        <div class="lab-scroll-indicator">
-          <a href="#compare-title" aria-label="Bajar">
-            <span></span>
-          </a>
-        </div>
+          <p class="lab-hero-eyebrow">Mentoría 1:1 para productores</p>
+          <h1 id="lab-title">FREQUENCY LAB</h1>
+          <p class="lx-lead">Trabajamos juntos sobre tus tracks hasta que estén <strong>terminados, mezclados y listos para mandar a sellos</strong>.</p>
+          <div class="hero-ctas">
+            <a href="shop.html?comprar=ep-listo-para-enviar" class="mp-btn primary" data-plan-buy="ep-listo-para-enviar">QUIERO MI LUGAR</a>
+            <a href="#paquetes" class="mp-btn ghost">VER LOS PLANES</a>
+          </div>
+          <p class="lx-hero__meta"><span data-plan-price="ep-listo-para-enviar">USD 100</span> por mes · <span data-plan-left="ep-listo-para-enviar">Quedan 3 lugares de 4</span></p>
         </div>
       </header>
     </section>
 
-    <!-- PARA QUIEN -->
-    <section class="compare section" aria-labelledby="compare-title" data-fade-up>
-      <span class="section-kicker">El punto de partida</span>
-      <h2 id="compare-title">¿POR QUÉ ENTRAR AL LAB?</h2>
+    <!-- PLANES. Precio, cupos y lo que incluye salen de "Productos" en el panel (js/pages/clinicas.js);
+         lo escrito acá es el respaldo si la base no responde. -->
+    <section id="paquetes" class="section lx-section" aria-labelledby="planes-title">
+      <h2 id="planes-title">ELEGÍ TU PLAN</h2>
 
-  <div class="compare-grid">
-
-    <!-- COLUMNA IZQUIERDA -->
-    <div class="compare-col compare-col--no">
-      <header class="compare-head">
-<h3>Lo que está pasando ahora</h3>
-      </header>
-
-      <ul class="compare-list">
-        <li>Tenés proyectos abiertos hace meses</li>
-<li>No sabés qué decisión tomar</li>
-<li>Probás en vez de construir</li>
-<li>Todo depende del “feeling”</li>
-      </ul>
-    </div>
-
-    <!-- COLUMNA DERECHA -->
-    <div class="compare-col compare-col--yes">
-      <header class="compare-head">
-<h3>Después del lab</h3>
-      </header>
-
-      <ul class="compare-list">
-       <li>Terminás tracks y los podés tocar</li>
-<li>Sabés por qué algo funciona</li>
-<li>Construís con intención</li>
-<li>Tenés criterio propio</li>
-      </ul>
-    </div>
-
-  </div>
-</section>
-
-    <!-- RESULTADOS -->
-    <section id="reservar" class="section section-centered" data-fade-up>
-      <span class="section-kicker">Aplicación</span>
-      <h2>ENTRAR AL LAB</h2>
-
-      <p class="muted">
-        Este es el primer paso. Contame dónde estás y qué querés cambiar.
-      </p>
-
-      <div class="lab-form-panel">
-        <div class="lab-form-panel__head">
-          <span class="lab-form-panel__tag">Aplicación al Lab</span>
-
-          <div class="form-progress" aria-live="polite">
-            <span class="form-progress__label">Paso <span id="step-number">1</span> <span class="form-progress__total">de 4</span></span>
-            <span class="form-progress-bar" aria-hidden="true" style="--progress: 25%"></span>
+      <div class="lx-plans">
+        <article class="lx-plan lx-plan--main" data-plan="ep-listo-para-enviar">
+          <header class="lx-plan__head">
+            <h3 data-plan-name>Resonancia</h3>
+            <span class="lx-plan__status" data-plan-status>Quedan 3 lugares</span>
+          </header>
+          <p class="lx-plan__desc">Para llevar tu EP desde el proyecto abierto hasta el envío a sellos.</p>
+          <p class="lx-plan__price"><strong data-plan-price="ep-listo-para-enviar">USD 100</strong> por mes</p>
+          <ul class="lx-plan__list" data-plan-features>
+            <li class="is-top">Estrategia y seguimiento de envío a sellos</li>
+            <li>4 sesiones 1:1 sobre tus temas</li>
+            <li>1 sesión mensual para definir objetivos</li>
+            <li>Mezcla y master de hasta 2 tracks por mes</li>
+          </ul>
+          <div class="lx-seats" data-plan-seats>
+            <span class="lx-seats__dots" aria-hidden="true"><i class="is-taken"></i><i></i><i></i><i></i></span>
+            <span class="lx-seats__label">1/4 alumnos</span>
           </div>
-        </div>
-
-      <form data-clinic-form class="lab-form" novalidate aria-label="Formulario de aplicación al Lab">
-
-        <!-- STEP 1 — identidad -->
-        <fieldset class="form-step is-active" data-step="1">
-          <div class="field">
-            <label for="name">Nombre</label>
-            <input id="name" name="name" type="text" required autocomplete="name" placeholder="Cómo te llamás">
-          </div>
-
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" required autocomplete="email" placeholder="tu@email.com">
-          </div>
-
-          <button type="button" data-next class="mp-btn primary">Continuar</button>
-        </fieldset>
-
-        <!-- STEP 2 — nivel como chips -->
-        <fieldset class="form-step" data-step="2">
-          <div class="field">
-            <label>¿En qué nivel estás?</label>
-            <div class="cl-chips" role="radiogroup" aria-label="Nivel">
-              <input type="radio" id="level-p" name="level" value="principiante" required>
-              <label for="level-p">Principiante</label>
-
-              <input type="radio" id="level-i" name="level" value="intermedio">
-              <label for="level-i">Intermedio</label>
-
-              <input type="radio" id="level-a" name="level" value="avanzado">
-              <label for="level-a">Avanzado</label>
-            </div>
-          </div>
-
-          <div class="form-nav">
-            <button type="button" data-prev class="mp-btn ghost">Atrás</button>
-            <button type="button" data-next class="mp-btn primary">Continuar</button>
-          </div>
-        </fieldset>
-
-        <!-- STEP 3 — objetivo -->
-        <fieldset class="form-step" data-step="3">
-          <div class="field">
-            <label for="goal">¿Qué querés cambiar en tu música?</label>
-            <input id="goal" name="goal" type="text" placeholder="Terminar tracks, mejorar mezcla, encontrar identidad…">
-          </div>
-
-          <div class="form-nav">
-            <button type="button" data-prev class="mp-btn ghost">Atrás</button>
-            <button type="button" data-next class="mp-btn primary">Continuar</button>
-          </div>
-        </fieldset>
-
-        <!-- STEP 4 — mensaje + submit -->
-        <fieldset class="form-step" data-step="4">
-          <div class="field">
-            <label for="message">Contame en qué punto estás</label>
-            <textarea id="message" name="message" rows="4" placeholder="Dónde te sentís trabado hoy"></textarea>
-          </div>
-
-          <div class="form-nav">
-            <button type="button" data-prev class="mp-btn ghost">Atrás</button>
-            <button type="submit" class="mp-btn orange">Entrar al Lab</button>
-          </div>
-
-          <p class="form-error" data-form-error hidden role="alert"></p>
-        </fieldset>
-
-      </form>
-
-        <!-- Success state (oculto por defecto) -->
-        <div class="form-success" data-form-success hidden>
-          <div class="form-success__icon" aria-hidden="true"></div>
-          <h3>RECIBIDO</h3>
-          <p>Te respondo en menos de 48hs al mail que dejaste. Si querés adelantar algo, escribime directo a <a href="mailto:manupavez22@gmail.com">manupavez22@gmail.com</a>.</p>
-        </div>
-      </div><!-- /lab-form-panel -->
-
-      <p class="muted lab-form-alt">
-        ¿Preferís el mail? Escribime directo a
-        <a href="mailto:manupavez22@gmail.com">manupavez22@gmail.com</a>
-      </p>
-    </section>
-
-    <!-- ÁREA DE ALUMNOS -->
-    <section class="section section-centered section--light" data-fade-up>
-      <span class="section-kicker">Resultados</span>
-      <h2>LO QUE EMPIEZA A PASAR</h2>
-
-      <ul class="clinic-list clinic-list--check">
-        <li>Tomás decisiones más rápido</li>
-        <li>Tu música empieza a tener dirección</li>
-        <li>Dejás de dudar en cada paso</li>
-      </ul>
-    </section>
-
-    <!-- METODO -->
-    <section id="metodo" class="section section-centered has-photo-bg metodo-photo" data-fade-up>
-      <div class="block-bg" aria-hidden="true">
-        <div class="block-bg__img" style="background-image:url('img/live/live6.webp')"></div>
-        <div class="block-bg__tint"></div>
-      </div>
-      <span class="section-kicker">El método</span>
-      <h2>CÓMO TRABAJAMOS</h2>
-      <p class="muted">No es teoría. Es práctica sobre tu propio proyecto.</p>
-
-      <ol class="clinic-steps">
-        <li>
-          <h3>Vemos tu material</h3>
-          <p>Nada de teoría genérica. Trabajamos sobre tus tracks reales.</p>
-        </li>
-        <li>
-          <h3>Detectamos el problema</h3>
-          <p>Encontramos qué decisiones están mal tomadas y por qué te trabás.</p>
-        </li>
-        <li>
-          <h3>Lo cambiamos en vivo</h3>
-          <p>Ajustamos esas decisiones en tiempo real, sobre tu proyecto.</p>
-        </li>
-        <li>
-          <h3>Te llevás claridad</h3>
-          <p>Salís con criterio propio para seguir solo, no con más dudas.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ESTO NO ES PARA TODOS -->
-    <section class="section section-centered" data-fade-up>
-      <span class="section-kicker">¿Es para vos?</span>
-      <h2>ESTO NO ES PARA TODOS</h2>
-
-      <div class="lab-filter">
-        <div class="lab-filter__col lab-filter__col--no">
-          <h3>No es para vos si…</h3>
-          <p>Buscás trucos rápidos, presets o fórmulas mágicas para copiar y pegar.</p>
-        </div>
-        <div class="lab-filter__col lab-filter__col--yes">
-          <h3>Sí es para vos si…</h3>
-          <p>Estás dispuesto a cuestionar cómo trabajás y construir tu propio criterio.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TESTIMONIOS — alumnos reales del Lab (con consentimiento) -->
-    <section class="section section-centered lab-testimonials" data-fade-up>
-      <span class="section-kicker">Lo que dicen</span>
-      <h2>NO LO DIGO YO</h2>
-      <p class="muted lab-testimonials__intro">
-        Productores que dejaron de probar al azar y empezaron a decidir con criterio.
-      </p>
-
-      <div class="testi-grid">
-        <figure class="testi-card">
-          <blockquote>
-            Ahora produzco muy diferente: más ordenado y paso a paso. Pasé de no saber
-            cómo estructurar a entender lo que significa contar una historia.
-          </blockquote>
-          <figcaption>
-            <span class="testi-name">Facundo</span>
-            <span class="testi-role">Alumno del Lab</span>
-          </figcaption>
-        </figure>
-
-        <figure class="testi-card">
-          <blockquote>
-            Con las percusiones estaba re trabado y no lo podía resolver solo. Lo
-            trabajamos juntos y ahora las entiendo: cómo cambia el ritmo, cuándo algo
-            entra y cuándo se va.
-          </blockquote>
-          <figcaption>
-            <span class="testi-name">Mateo M.</span>
-            <span class="testi-role">Alumno del Lab</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- CTA INTERMEDIO -->
-    <section class="section cta-band-section" data-fade-up>
-      <div class="cta-band has-photo-bg">
-        <div class="block-bg" aria-hidden="true">
-          <div class="block-bg__img" style="background-image:url('img/live/live9.webp')"></div>
-          <div class="block-bg__tint"></div>
-        </div>
-        <span class="cta-band__kicker">El siguiente paso</span>
-        <h2 class="cta-band__title">No tiene por qué seguir igual.</h2>
-        <p class="cta-band__text">
-          Si llegaste hasta acá, ya sabés que el problema no es falta de ideas.
-          Empecemos a darle dirección.
-        </p>
-        <a href="#reservar" class="mp-btn orange cta-band__btn">QUIERO DAR EL PRIMER PASO</a>
-      </div>
-    </section>
-
-    <!-- PAQUETES -->
-    <section id="paquetes" class="section section-centered formats-section" data-fade-up>
-      <span class="section-kicker">Planes</span>
-      <h2>FORMATOS DISPONIBLES</h2>
-      <p class="muted formats-section__intro">
-        Mentorías mensuales 1:1, pensadas para trabajar en serio. Cupos limitados.
-      </p>
-
-      <div class="clinics-grid formats-grid">
-
-        <!-- TARJETA PRINCIPAL: MENTORÍA CLÁSICA (texto fijo — precio del shop, producto mentoria-mensual) -->
-        <article class="format-card format-card--featured">
-          <span class="format-card__flag">Disponible ahora</span>
-
-          <div class="format-card__body">
-            <header class="format-card__head">
-              <span class="format-card__badge">Mentoría 1:1</span>
-              <h3 class="format-card__title">1:1 Clásica</h3>
-            </header>
-
-            <p class="format-card__lead">
-              No hay programa fijo. Hay tu material, tu proceso y un espacio para
-              trabajarlo en serio.
-            </p>
-            <p class="format-card__text">
-              Cada semana abrís tu proyecto y lo miramos juntos — no para imitarlo,
-              sino para entender qué querías decir cuando empezaste y por qué todavía
-              no lo encontraste.
-            </p>
-
-            <div class="format-card__includes">
-              <span class="format-card__includes-label">Incluye</span>
-              <ul class="format-list">
-                <li>Sesión semanal de 1 hora (videollamada)</li>
-                <li>Tu espacio privado en la web: misiones, resumen y grabación de cada sesión</li>
-                <li>Trabajo exclusivo sobre tu propio material</li>
-                <li>Acceso directo entre sesiones</li>
-              </ul>
-            </div>
-
-            <div class="format-card__footer">
-              <div class="format-card__price">
-                <span class="format-card__amount" data-product-price="mentoria-mensual">$60 USD</span>
-                <span class="format-card__period">/ mes</span>
-              </div>
-
-              <p class="format-card__scarcity">
-                Cupos activos: <strong>3 de 6</strong> disponibles.<br>
-                <span class="muted">Cuando se completan, se cierran.</span>
-              </p>
-
-              <a href="#reservar" class="mp-btn orange format-card__cta">
-                Aplicar al Lab →
-              </a>
-              <a href="shop.html#mentorias" class="format-card__alt">o pagala directo en el shop →</a>
-            </div>
+          <div class="lx-plan__actions" data-plan-actions>
+            <a class="mp-btn primary" href="shop.html?comprar=ep-listo-para-enviar">QUIERO MI LUGAR</a>
+            <a class="lx-link" href="#reservar" data-interest="Resonancia">Tengo una duda antes</a>
           </div>
         </article>
 
-        <!-- Otras mentorías del shop (ej. Tu primer EP) -->
-        <div data-sb="clinics"></div>
-
+        <article class="lx-plan is-soldout" data-plan="mentoria-mensual">
+          <header class="lx-plan__head">
+            <h3 data-plan-name>Frecuencia</h3>
+            <span class="lx-plan__status" data-plan-status>CUPOS COMPLETOS</span>
+          </header>
+          <p class="lx-plan__desc">Para terminar tu música con criterio, sesión a sesión.</p>
+          <p class="lx-plan__price"><strong data-plan-price="mentoria-mensual">USD 60</strong> por mes</p>
+          <ul class="lx-plan__list" data-plan-features>
+            <li>4 sesiones 1:1 sobre tus temas</li>
+            <li>1 sesión mensual para definir objetivos</li>
+            <li>Premaster de 1 tema por mes: tu tema mezclado y listo para masterizar</li>
+          </ul>
+          <div class="lx-seats" data-plan-seats>
+            <span class="lx-seats__dots" aria-hidden="true"><i class="is-taken"></i><i class="is-taken"></i><i class="is-taken"></i><i class="is-taken"></i><i class="is-taken"></i><i class="is-taken"></i></span>
+            <span class="lx-seats__label">6/6 alumnos</span>
+          </div>
+          <div class="lx-plan__actions" data-plan-actions>
+            <a class="mp-btn ghost" href="#reservar" data-interest="Frecuencia">AVISAME SI SE LIBERA</a>
+          </div>
+        </article>
       </div>
 
-      <p class="formats-shop">
-        ¿Buscás algo puntual? <strong>Clínicas sueltas, mezcla, premaster y mastering</strong> en el
-        <a href="shop.html">shop →</a>
-      </p>
+      <p class="lx-note">Pagás en pesos al dólar MEP del día, por transferencia o con tarjeta. ¿Solo necesitás mezcla o master? <a href="shop.html#mixmaster">Está en el shop</a>.</p>
     </section>
 
-    <!-- QUIÉN TE GUÍA (autoridad) — debajo de Formatos -->
-    <section class="section lab-author lab-author--flyer" data-fade-up>
-      <div class="mp-bleed lab-author__media">
-        <img class="mp-bleed__img" src="img/live/live2.webp" alt="Manu Pavez en cabina" width="1066" height="1600" loading="lazy" decoding="async" />
-        <div class="mp-bleed__head">
-          <span class="section-kicker">Quién te va a guiar</span>
-          <h2>NO ES TEORÍA DE MANUAL</h2>
-          <p class="muted lab-author__lead">
-        Soy <strong>Manu Pavez</strong>. Más de <strong>7 años</strong> produciendo y tirando
-        como DJ, con cabinas recorridas a lo largo del país. Mi criterio no salió de un manual:
-        lo forjé a base de <strong>aprendizaje, error y feedback</strong>. Eso es lo que te ayudo
-        a construir.
-      </p>
-        </div>
-      </div>
-
-      <!-- Sellos y respaldos en franjas (mismo contenido que la lista de abajo, que queda para lectores de pantalla) -->
-      <div class="mp-marquee lab-author__marquee" aria-hidden="true">
-        <div class="mp-marquee__track"><span><b>Sellos</b> ★ Sound Avenue · Mango Alley · Droid9 SA · 3rd Avenue ★</span><span><b>Sellos</b> ★ Sound Avenue · Mango Alley · Droid9 SA · 3rd Avenue ★</span></div>
-      </div>
-      <div class="mp-marquee mp-marquee--alt lab-author__marquee" aria-hidden="true">
-        <div class="mp-marquee__track"><span><b>Lo respaldaron</b> ✦ Hernán Cattáneo · Nick Warren · Mariano Mellino · Sahar Z ✦</span><span><b>Lo respaldaron</b> ✦ Hernán Cattáneo · Nick Warren · Mariano Mellino · Sahar Z ✦</span></div>
-      </div>
-      <div class="lab-author__proof sr-only">
-        <div class="lab-author__group">
-          <span class="lab-author__label">Sellos</span>
-          <div class="lab-author__chips">
-            <span class="chip">Sound Avenue</span>
-            <span class="chip">Mango Alley</span>
-            <span class="chip">Droid9 SA</span>
-            <span class="chip">3rd Avenue</span>
-          </div>
-        </div>
-
-        <div class="lab-author__group">
-          <span class="lab-author__label">Lo respaldaron</span>
-          <div class="lab-author__chips">
-            <span class="chip">Hernán Cattáneo</span>
-            <span class="chip">Nick Warren</span>
-            <span class="chip">Mariano Mellino</span>
-            <span class="chip">Sahar Z</span>
-          </div>
-        </div>
-      </div>
-
-      <a href="bio.html" class="mp-btn ghost lab-author__cta">Conocé la historia completa →</a>
+    <!-- CÓMO ES -->
+    <section id="metodo" class="section lx-section" aria-labelledby="metodo-title">
+      <h2 id="metodo-title">CÓMO ES UN MES</h2>
+      <ol class="lx-steps">
+        <li><h3>Definimos el objetivo</h3><p>Escucho lo que tenés abierto y elegimos qué vas a terminar este mes.</p></li>
+        <li><h3>Trabajamos en tu proyecto</h3><p>Cuatro sesiones 1:1 por videollamada, resolviendo sobre tu propio track.</p></li>
+        <li><h3>Seguís con todo a mano</h3><p>En tu espacio privado quedan las misiones, el resumen y la grabación de cada sesión.</p></li>
+      </ol>
     </section>
 
- 
-    <!-- RESERVA -->
-    <section id="alumnos" class="section section-centered reveal" aria-labelledby="alumnos-title" data-fade-up>
-      <span class="section-kicker">Acceso privado</span>
-      <h2 id="alumnos-title">ÁREA DE ALUMNOS</h2>
-      <p class="muted">
-        Si ya estás dentro del Lab, entrá a tu espacio con tu código de acceso:
-        tus misiones, el resumen de cada sesión y tus tracks.
-      </p>
+    <!-- QUIÉN ENSEÑA + ALUMNOS (testimonios reales, con consentimiento) -->
+    <section class="section lx-section" aria-labelledby="quien-title">
+      <div class="lx-author">
+        <img src="img/live/live2.webp" alt="Manu Pavez en cabina" width="1066" height="1600" loading="lazy" decoding="async" />
+        <div>
+          <h2 id="quien-title">TRABAJÁS CONMIGO</h2>
+          <p>Soy <strong>Manu Pavez</strong>, artista de progressive house. Hace más de <strong>7 años</strong> que produzco y toco en cabinas de todo el país.</p>
+          <dl class="lx-facts">
+            <div><dt>Edité en</dt><dd>Sound Avenue, Mango Alley, Droid9 SA, 3rd Avenue</dd></div>
+            <div><dt>Me respaldaron</dt><dd>Hernán Cattáneo, Nick Warren, Mariano Mellino, Sahar Z</dd></div>
+          </dl>
+          <a class="lx-link" href="bio.html">Conocé mi historia</a>
+        </div>
+      </div>
 
-      <div class="auth-card" data-auth>
-        <!-- Estado: deslogueado -->
+      <div class="lx-quotes">
+        <figure>
+          <blockquote>Ahora produzco muy diferente: más ordenado y paso a paso. Pasé de no saber cómo estructurar a entender lo que significa contar una historia.</blockquote>
+          <figcaption>Facundo, alumno del Lab</figcaption>
+        </figure>
+        <figure>
+          <blockquote>Con las percusiones estaba re trabado y no lo podía resolver solo. Lo trabajamos juntos y ahora las entiendo: cómo cambia el ritmo, cuándo algo entra y cuándo se va.</blockquote>
+          <figcaption>Mateo M., alumno del Lab</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section id="faq" class="section lx-section" aria-labelledby="faq-title">
+      <h2 id="faq-title">ANTES DE ENTRAR</h2>
+      <div class="lx-faq">
+        <details><summary>¿Qué pasa después de pagar?</summary><p>Me llega el aviso y te escribo por mail para coordinar la primera sesión. Tu acceso al Lab dura 30 días.</p></details>
+        <details><summary>¿Se renueva solo?</summary><p>No. Pagás mes a mes. Antes de que venza te llega un aviso por si querés seguir.</p></details>
+        <details><summary>¿Necesito experiencia previa?</summary><p>No hace falta un nivel mínimo, pero sí intención: venir con material propio y ganas de cuestionar cómo trabajás.</p></details>
+        <details><summary>¿Online o presencial?</summary><p>Las sesiones son online, por videollamada. También hay encuentros presenciales según agenda y ciudad.</p></details>
+        <details><summary>¿Cómo pago?</summary><p>En pesos, al dólar MEP del día: por transferencia bancaria o con MercadoPago (tarjeta de crédito, débito o dinero en cuenta). El monto queda fijo al crear el pedido.</p></details>
+      </div>
+    </section>
+
+    <!-- CONSULTA / LISTA DE ESPERA: una sola pantalla -->
+    <section id="reservar" class="section lx-section" aria-labelledby="consulta-title">
+      <div class="lab-form-panel lx-form">
+        <h2 id="consulta-title">ESCRIBIME</h2>
+        <p class="lx-form__lead form-intro">Si tenés una duda o querés que te avise cuando se libere un lugar. Respondo en menos de 48 hs.</p>
+
+        <form data-clinic-form class="lab-form" novalidate aria-label="Consulta sobre el Lab">
+          <fieldset class="form-step is-active" data-step="1">
+            <div class="lx-form__row">
+              <div class="field">
+                <label for="name">Nombre</label>
+                <input id="name" name="name" type="text" required maxlength="120" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required maxlength="200" autocomplete="email" placeholder="tu@email.com">
+              </div>
+            </div>
+            <div class="field">
+              <span class="lx-form__legend" id="plan-legend">¿Qué plan te interesa?</span>
+              <div class="cl-chips" role="radiogroup" aria-labelledby="plan-legend">
+                <input type="radio" id="plan-r" name="plan" value="Resonancia" checked>
+                <label for="plan-r">Resonancia</label>
+                <input type="radio" id="plan-f" name="plan" value="Frecuencia">
+                <label for="plan-f">Frecuencia (lista de espera)</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="message">¿Dónde te trabás hoy? (opcional)</label>
+              <textarea id="message" name="message" rows="3" maxlength="1500"></textarea>
+            </div>
+            <button type="submit" class="mp-btn primary">ENVIAR</button>
+            <p class="form-error" data-form-error hidden role="alert"></p>
+          </fieldset>
+        </form>
+
+        <div class="form-success" data-form-success hidden>
+          <div class="form-success__icon" aria-hidden="true"></div>
+          <h3>RECIBIDO</h3>
+          <p>Te respondo en menos de 48 hs al mail que dejaste. Si querés adelantar algo, escribime a <a href="mailto:manupavez22@gmail.com">manupavez22@gmail.com</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÁREA DE ALUMNOS -->
+    <section id="alumnos" class="section lx-section lx-students" aria-labelledby="alumnos-title">
+      <div>
+        <h2 id="alumnos-title">¿YA SOS ALUMNO?</h2>
+        <p>Entrá a tu espacio con tu código, o pedí un link con tu email.</p>
+      </div>
+      <div data-auth>
         <div data-auth-loggedout>
-          <a class="mp-btn primary auth-card__main" href="alumnos.html">ENTRAR CON MI CÓDIGO →</a>
-          <p class="muted auth-card__or">
-            ¿No tenés tu código? Ingresá tu email y te mando un link de acceso.
-          </p>
-
-          <form class="auth-form" data-auth-form novalidate>
+          <a class="mp-btn ghost" href="alumnos.html">ENTRAR CON MI CÓDIGO</a>
+          <form class="lx-auth" data-auth-form novalidate>
             <label class="sr-only" for="auth-email">Tu email</label>
-            <input
-              id="auth-email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="tu@email.com"
-              data-auth-email
-              required
-            />
-            <button type="submit" class="mp-btn primary">RECIBIR LINK</button>
+            <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" data-auth-email required />
+            <button type="submit" class="mp-btn ghost">RECIBIR LINK</button>
           </form>
-
           <p class="form-note" data-auth-note role="status" aria-live="polite"></p>
         </div>
-
-        <!-- Estado: logueado -->
         <div data-auth-loggedin hidden>
-          <p class="muted">
-            Sesión iniciada como <strong data-auth-user></strong>.
-          </p>
-
-          <div class="auth-content" data-alumnos-content>
-            <p class="muted">Pronto vas a ver acá el material del Lab, recursos y seguimiento.</p>
-          </div>
-
+          <p>Sesión iniciada como <strong data-auth-user></strong>.</p>
+          <div data-alumnos-content></div>
           <button type="button" class="mp-btn ghost" data-auth-logout>CERRAR SESIÓN</button>
         </div>
       </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq" class="section section-centered reveal" data-fade-up>
-      <span class="section-kicker">Preguntas frecuentes</span>
-      <h2>FAQ</h2>
-
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>¿Online o presencial?</summary>
-          <p>Depende del formato. Hay sesiones online (1:1 por videollamada) y encuentros presenciales según agenda y ciudad.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿Necesito experiencia previa?</summary>
-          <p>No hace falta un nivel mínimo, pero sí intención: venir con material propio y ganas de cuestionar cómo trabajás.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿Cómo reservo?</summary>
-          <p>Completá el formulario de aplicación de esta página. Te respondo en menos de 48&nbsp;hs al mail que dejes. Si ya lo hablamos, podés pagar directo en el <a href="shop.html">shop</a>.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿Cómo pago?</summary>
-          <p>En pesos, al dólar MEP del día: con MercadoPago (tarjeta de crédito, débito o dinero en cuenta) o por transferencia bancaria. El monto queda fijo al crear el pedido.</p>
-        </details>
-      </div>
+      <p class="lx-note lx-students__beat">¿Todavía no es tu momento? <a href="frequency-beat.html">Armá un groove gratis en Frequency Beat</a>.</p>
     </section>
 
   </main>
@@ -616,13 +330,8 @@
     </div>
   </footer>
 
-  <!-- Celular: botón fijo al formulario (js/features/applyBar.js lo muestra fuera de la portada y del form) -->
-  <a class="lab-apply-bar" href="#reservar" data-apply-bar hidden>APLICAR AL LAB <span aria-hidden="true">→</span></a>
-
-  <a class="beat-float" href="frequency-beat.html">
-    <span class="beat-float__eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    CLICKEÁ ACÁ PARA ARMAR GROOVE
-  </a>
+  <!-- Celular: botón fijo para comprar (js/features/applyBar.js lo esconde en portada, planes y consulta) -->
+  <a class="lab-apply-bar" href="shop.html?comprar=ep-listo-para-enviar" data-apply-bar data-plan-buy="ep-listo-para-enviar" hidden>QUIERO MI LUGAR</a>
 
   <button class="scroll-top" aria-label="Volver arriba">↑</button>
 </body>

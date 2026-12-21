@@ -234,7 +234,7 @@ export async function adminStudentPortal(studentId) {
 export async function adminListProducts() {
   const { data, error } = await ensure()
     .from("products")
-    .select("id, slug, name, description, kind, category, price_usd, unit, max_qty, active, sort, features, fine_print, volume_min_qty, volume_price_usd")
+    .select("*")
     .order("sort");
   if (error) throw error;
   return data || [];
@@ -253,11 +253,11 @@ export async function adminUpdateProduct(id, { price_usd, active }) {
 const slugify = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 52) || "producto";
 
-export async function adminSaveProduct({ id, name, description, category, price_usd, unit, max_qty, active, features = [], fine_print = "", volume_min_qty = null, volume_price_usd = null }) {
+export async function adminSaveProduct({ id, name, description, category, price_usd, unit, max_qty, active, features = [], fine_print = "", volume_min_qty = null, volume_price_usd = null, seats_total = null, seats_taken = 0 }) {
   const sb = ensure();
   const fields = {
     name, description: description || null, category, price_usd, unit, max_qty, active,
-    features, fine_print: fine_print || null, volume_min_qty, volume_price_usd,
+    features, fine_print: fine_print || null, volume_min_qty, volume_price_usd, seats_total, seats_taken,
     updated_at: new Date().toISOString(),
   };
   if (id) {

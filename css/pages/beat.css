@@ -18,7 +18,7 @@ body {
   padding: 14px clamp(16px, 4vw, 40px);
   padding-top: max(14px, env(safe-area-inset-top));
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(16, 35, 42, 0.92);
+  background: rgba(10, 10, 10, 0.92);
 }
 .beat-top__brand {
   display: inline-flex;
@@ -104,7 +104,7 @@ body {
   padding: 16px 10px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-md);
-  background: rgba(16, 35, 42, 0.72);
+  background: rgba(10, 10, 10, 0.72);
   color: var(--color-text);
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
@@ -165,7 +165,7 @@ body {
   padding: 12px 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
-  background: rgba(16, 35, 42, 0.72);
+  background: rgba(10, 10, 10, 0.72);
 }
 .beat-play {
   display: inline-flex;
@@ -176,7 +176,7 @@ body {
   border: 0;
   border-radius: 999px;
   background: var(--color-accent-2);
-  color: #10232a;
+  color: #0a0a0a;
   font-family: var(--font-primary);
   font-size: 0.82rem;
   letter-spacing: 0.2em;
@@ -354,7 +354,7 @@ body {
     border-left: 0;
     border-top: 2px solid var(--color-accent-2);
     border-radius: 0;
-    background: rgba(8, 14, 22, 0.97);
+    background: rgba(14, 14, 14, 0.97);
   }
   .beat-caption p { font-size: 0.88rem; }
 }
@@ -400,14 +400,14 @@ html:has(.beat-sheet[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   border-radius: 22px 22px 0 0;
-  background: #17323b;
+  background: #151515;
   color: var(--color-text);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .beat-sheet[open] { animation: beat-sheet-up 0.35s cubic-bezier(0.19, 1, 0.22, 1); }
-.beat-sheet::backdrop { background: rgba(16, 35, 42, 0.55); backdrop-filter: blur(4px); }
+.beat-sheet::backdrop { background: rgba(10, 10, 10, 0.55); backdrop-filter: blur(4px); }
 @keyframes beat-sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
 .beat-sheet__panel {
@@ -731,3 +731,51 @@ html:has(.beat-sheet[open]) { overflow: hidden; }
   .beat-seq .beat-label { padding: 0 4px 0 9px; font-size: 0.6rem; }
   .beat-seq .beat-label__i { width: 13px; height: 13px; font-size: 0.52rem; }
 }
+
+/* ── Guardar / compartir ── */
+.beat-seq .beat-save {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--abl-line);
+  border-radius: 2px;
+  background: var(--abl-accent) !important; /* theme.css pinta los botones "ghost" */
+  color: #1b1b1b !important;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.beat-seq .beat-save:hover { background: #ffb45c !important; }
+.beat-shared {
+  margin: clamp(24px, 5vh, 40px) auto 0;
+  padding: 20px;
+  border: 1px solid var(--color-accent-2);
+  border-radius: var(--radius-md);
+  background: rgba(89, 198, 186, 0.08);
+}
+.beat-shared[hidden] { display: none; }
+.beat-shared__title { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; }
+
+.beat-save__input,
+.beat-save__row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #121212;
+  border-radius: 2px;
+  background: #1b1b1b;
+  color: #d6d6d6;
+  font: inherit;
+  font-size: 1rem; /* 16px: iPhone no hace zoom al tocar */
+}
+.beat-save__input { color: #ff9f2e; text-overflow: ellipsis; }
+.beat-save__actions { margin-top: 10px; }
+.beat-save__note { min-height: 1.4em; margin: 10px 0 0; font-size: 0.82rem; color: #a8a8a8; }
+.beat-save__lab { margin: 22px 0; padding: 18px 0; border-block: 1px solid #3a3a3a; }
+.beat-save__lab h3 { margin: 0 0 8px; font-size: 1.2rem; }
+.beat-save__lab p { margin: 0 0 16px; line-height: 1.6; color: #b8b8b8; }
+.beat-save__fan label { display: block; margin-bottom: 8px; font-size: 0.92rem; }
+.beat-save__fan label span { color: #a8a8a8; }
+.beat-save__row { display: flex; gap: 8px; }
+.beat-save__row .mp-btn { flex: none; }

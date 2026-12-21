@@ -17,7 +17,7 @@ body {
   gap: 12px;
   padding: 14px clamp(16px, 4vw, 40px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(16, 35, 42, 0.92);
+  background: rgba(10, 10, 10, 0.92);
 }
 .lab-top__brand {
   display: inline-flex;
@@ -52,7 +52,7 @@ body {
   padding: clamp(28px, 5vw, 40px) clamp(20px, 4vw, 32px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-lg);
-  background: rgba(16, 35, 42, 0.72);
+  background: rgba(10, 10, 10, 0.72);
   text-align: center;
 }
 .lab-login__kicker {
@@ -70,7 +70,7 @@ body {
   padding: 14px 16px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(4, 6, 15, 0.98);
+  background: rgba(8, 8, 8, 0.98);
   color: var(--color-text);
   font: inherit;
   font-size: 1.6rem;
@@ -125,18 +125,18 @@ body {
    El tema lo decide js/theme-boot.js antes de pintar (html[data-theme]). */
 
 body[data-page="alumnos"] {
-  --lab-bg: #10232a;
+  --lab-bg: #0a0a0a;
   --lab-surface: rgba(255, 255, 255, 0.035);
   --lab-surface-2: rgba(255, 255, 255, 0.025);
-  --lab-raised: rgba(4, 6, 15, 0.6);
+  --lab-raised: rgba(8, 8, 8, 0.6);
   --lab-line: rgba(255, 255, 255, 0.13);
   --lab-line-2: rgba(255, 255, 255, 0.24);
   --lab-text: #f9f9ff;
   --lab-muted: rgba(242, 242, 255, 0.68);
   --lab-accent: #59c6ba;
   --lab-accent-soft: rgba(89, 198, 186, 0.1);
-  --lab-on-accent: #10232a;
-  --lab-topbar: rgba(16, 35, 42, 0.82);
+  --lab-on-accent: #0a0a0a;
+  --lab-topbar: rgba(10, 10, 10, 0.82);
   --lab-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 34px rgba(0, 0, 0, 0.28);
   --lab-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 44px rgba(0, 0, 0, 0.4);
   --lab-danger: #ff8a8a;
@@ -523,7 +523,7 @@ body[data-page="alumnos"] .mp-btn:active { transform: translateY(0) scale(0.98);
   opacity: 0;
   transition: transform 0.5s var(--lab-ease), opacity 0.4s ease;
 }
-:root:not([data-theme="light"]) .celebrate-toast { background: #0d1422; }
+:root:not([data-theme="light"]) .celebrate-toast { background: #151515; }
 .celebrate-toast.is-in { transform: translate(-50%, 0); opacity: 1; }
 .celebrate-toast.is-out { transform: translate(-50%, 140%); opacity: 0; }
 .portal-progress.is-complete progress { animation: lab-glow 1.2s ease 1; }

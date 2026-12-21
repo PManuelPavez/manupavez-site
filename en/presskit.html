@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Presskit — Manu Pavez</title>
+  <meta name="description" content="Official Manu Pavez press kit: bio, photos, logos and key facts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/presskit.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/scrollytelling.css">
+  <link rel="stylesheet" href="../css/theme.css" />
+
+  <link rel="canonical" href="https://manupavez.com/en/presskit.html" />
+  <link rel="alternate" hreflang="es" href="https://manupavez.com/presskit.html" />
+  <link rel="alternate" hreflang="en" href="https://manupavez.com/en/presskit.html" />
+  <link rel="alternate" hreflang="x-default" href="https://manupavez.com/presskit.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Presskit — Manu Pavez" />
+  <meta property="og:description" content="Bio, key facts, photos and full press kit download." />
+  <meta property="og:url" content="https://manupavez.com/en/presskit.html" />
+  <meta property="og:image" content="https://manupavez.com/img/live/live8.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="../logos/mp-cubo.png" />
+  <link rel="apple-touch-icon" href="../logos/apple-touch-icon.png" />
+
+  <!-- Scrollytelling: smooth scroll (Lenis) + animaciones (GSAP/ScrollTrigger).
+       defer ANTES de los módulos para que window.gsap/Lenis existan al arrancar main.js. -->
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script defer src="../js/supabase-config.js"></script>
+  <script type="module" src="../js/main.js"></script>
+</head>
+
+<body data-page="presskit">
+<header class="site-header fixed" role="banner">
+  <div class="header-inner">
+    <a class="brand" href="index.html#inicio" aria-label="Go to home">
+      <img src="../logos/mp-cubo.png" alt="Manu Pavez" onerror="this.style.display='none'">
+    </a>
+
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="index.html#inicio">HOME</a></li>
+        <li><a href="index.html#musica">MUSIC</a></li>
+        <li><a href="bio.html">ABOUT</a></li>
+        <li><a href="presskit.html" aria-current="page">PRESSKIT</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="../presskit.html" class="lang-switch" hreflang="es" lang="es" aria-label="Ver esta página en español">ES</a>
+      <a href="index.html#booking" class="header-cta">BOOKING</a>
+      <button class="menu-toggle" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Open mobile menu" type="button">
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" data-nav-panel hidden aria-label="Mobile menu">
+    <ul class="mobile-nav-list">
+      <li><a href="index.html#inicio">HOME</a></li>
+      <li><a href="index.html#musica">MUSIC</a></li>
+      <li><a href="index.html#en-vivo">DATES</a></li>
+      <li><a href="bio.html">ABOUT</a></li>
+      <li><a href="presskit.html" aria-current="page">PRESSKIT</a></li>
+      <li><a href="index.html#booking">BOOKING</a></li>
+      <li><a href="../presskit.html" hreflang="es" lang="es">ESPAÑOL</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="presskit">
+  <!-- Portada a sangre (versión en inglés de /presskit.html) -->
+  <header class="mp-bleed presskit-bleed" aria-labelledby="presskit-title">
+    <img class="mp-bleed__img" src="../img/live/live8.webp" alt="Manu Pavez's hands on the mixer, in black and white" width="1600" height="1066" fetchpriority="high" decoding="async" />
+    <div class="mp-bleed__head">
+      <p class="presskit-eyebrow">Booking · press · promoters</p>
+      <h1 id="presskit-title">PRESSKIT</h1>
+      <p>Manu Pavez — progressive house artist. Pergamino, Argentina.</p>
+      <div class="mp-bleed__actions">
+        <a href="../descargas/manu-pavez-presskit.zip" id="descarga" class="mp-btn primary" data-sb="presskit-download" download="Manu-Pavez-Presskit.zip">DOWNLOAD PRESSKIT <span aria-hidden="true">↓</span></a>
+        <a href="index.html#booking" class="mp-btn ghost">BOOK A DATE</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bio (bloque arena) -->
+  <section class="press-bio tone-light" aria-labelledby="press-bio-title">
+    <div class="pk-wrap">
+      <p class="presskit-eyebrow">Professional bio</p>
+      <h2 id="press-bio-title">MANU PAVEZ</h2>
+      <!-- Sin data-sb-block: el texto de Supabase está en español y pisaría esta traducción -->
+      <div class="press-bio__text">
+        <p>
+          <strong>MANU PAVEZ</strong> is an Argentine artist with years of meticulous studio work, bringing his frequency storytelling to the heart of progressive house.
+          His releases appear on respected labels such as <strong>Sound Avenue, Mango Alley, Droid9 South America, 3rd Avenue, Coral Tide and Traful</strong>, building a modern, curated profile with international reach.
+        </p>
+        <p>
+          His music has been backed by leading names: <strong>Sahar Z, Graziano Raffa, Ezequiel Arias, John Cosani, Hernán Cattáneo, Nick Warren and Mariano Mellino have supported his sound.</strong>
+          He has also shared the booth and played warm-ups for <strong>Roy Rosenfeld, Alex O'Rion, Soundexile and Graziano Raffa</strong>.
+          With consistent releases and a clear artistic vision, <strong>Manu Pavez stands out as a rising name in South American progressive:</strong>
+          reliable for promoters, compelling for demanding crowds and ready for boutique clubs and international festival line-ups.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Franjas: cabina compartida, ciudades y respaldos -->
+  <div class="press-marquees" aria-hidden="true">
+    <div class="mp-marquee">
+      <div class="mp-marquee__track"><span><b>Shared the booth with</b> ★ Alex O'Rion · Graziano Raffa · Mayro · Emi Galvan · Soundexile · Roy Rosenfeld ★</span><span><b>Shared the booth with</b> ★ Alex O'Rion · Graziano Raffa · Mayro · Emi Galvan · Soundexile · Roy Rosenfeld ★</span></div>
+    </div>
+    <div class="mp-marquee mp-marquee--alt">
+      <div class="mp-marquee__track"><span><b>Played in</b> ✦ Rosario · Buenos Aires · Chacabuco · Junín · Pergamino · Villa Gesell · Pinamar ✦</span><span><b>Played in</b> ✦ Rosario · Buenos Aires · Chacabuco · Junín · Pergamino · Villa Gesell · Pinamar ✦</span></div>
+    </div>
+    <div class="mp-marquee">
+      <div class="mp-marquee__track"><span><b>Supported by</b> ● Sahar Z · Graziano Raffa · Ezequiel Arias · John Cosani · Hernán Cattáneo · Nick Warren · Mariano Mellino ●</span><span><b>Supported by</b> ● Sahar Z · Graziano Raffa · Ezequiel Arias · John Cosani · Hernán Cattáneo · Nick Warren · Mariano Mellino ●</span></div>
+    </div>
+  </div>
+  <p class="sr-only">He has shared the booth with Alex O'Rion, Graziano Raffa, Mayro, Emi Galvan, Soundexile and Roy Rosenfeld. He has played in Rosario, Buenos Aires, Chacabuco, Junín, Pergamino, Villa Gesell and Pinamar. His sound has been supported by Sahar Z, Graziano Raffa, Ezequiel Arias, John Cosani, Hernán Cattáneo, Nick Warren and Mariano Mellino.</p>
+
+  <!-- Datos clave -->
+  <section class="press-facts pk-wrap" aria-labelledby="press-facts-title" data-fade-up>
+    <div class="press-facts__nums">
+      <p class="presskit-eyebrow">In numbers</p>
+      <h2 id="press-facts-title">KEY FACTS</h2>
+      <ul class="press-stats">
+        <li><span class="press-stats__num">7+</span><span class="press-stats__label">years in the booth</span></li>
+        <li><span class="press-stats__num">3,521</span><span class="press-stats__label">followers</span></li>
+        <li><span class="press-stats__num">492K</span><span class="press-stats__label">plays</span></li>
+      </ul>
+    </div>
+    <ul class="mp-facts">
+      <li><span class="k">Based in</span><span class="v">Pergamino, Argentina</span></li>
+      <li><span class="k">Genre</span><span class="v">Progressive House</span></li>
+      <li><span class="k">In the booth</span><span class="v">7+ years</span></li>
+      <li><span class="k">First release</span><span class="v">2020</span></li>
+      <li><span class="k">Labels</span><span class="v">6+ international</span></li>
+      <li><span class="k">Followers</span><span class="v">3,521</span></li>
+      <li><span class="k">Plays</span><span class="v">492,000</span></li>
+      <li><span class="k">Sets</span><span class="v">Warm-up · hypnotic peak time</span></li>
+      <li><span class="k">Rider</span><span class="v">3× CDJ + DJM-900 / V10</span></li>
+    </ul>
+  </section>
+
+  <!-- Fotos -->
+  <section class="slider pk-wrap" data-slider="presskit" data-autoplay="5500" aria-label="Photo gallery" data-fade-up>
+    <div class="slides" data-sb="presskit-slides">
+      <img src="../img/live/live1.webp" alt="Manu Pavez playing live" class="active" loading="lazy" decoding="async">
+      <img src="../img/live/live4.webp" alt="Manu Pavez in the booth" loading="lazy" decoding="async">
+      <img src="../img/live/live8.webp" alt="Manu Pavez playing live" loading="lazy" decoding="async">
+    </div>
+    <div class="slider-dots"></div>
+  </section>
+
+  <!-- Sellos: fila discreta -->
+  <section class="press-labels pk-wrap" aria-label="Labels">
+    <p class="presskit-eyebrow">Labels</p>
+    <div class="press-labels__row">
+      <img src="../logos/SOUNDAVENUE.webp" alt="Sound Avenue" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/THEMANGOALLEY.png" alt="The Mango Alley" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/D9SA.svg" alt="Droid9 South America" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/3RDAVENUE.webp" alt="3rd Avenue" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/TRAFUL.png" alt="Traful" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/AHDIGITAL.webp" alt="AH Digital" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/LAFORESTA.webp" alt="La Foresta Recordings" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/MUSIQUEDELUNE.webp" alt="Musique de Lune" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/MADDEN.webp" alt="MADDEN" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img src="../logos/VENTURERECORDS.png" alt="Venture Records" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img class="is-tight" src="../logos/DROID9.png" alt="Droid9" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img class="is-tight" src="../logos/BCSA.png" alt="Balkan Connection South America" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img class="is-tight" src="../logos/ELECTRONICGROOVE.png" alt="Electronic Groove Records" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img class="is-tight" src="../logos/FORSENSES.png" alt="For Senses Records" loading="lazy" decoding="async" onerror="this.style.display='none'">
+      <img class="is-tight" src="../logos/LACASA.png" alt="lacasa." loading="lazy" decoding="async" onerror="this.style.display='none'">
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="mp-band press-band" aria-label="Booking">
+    <p class="mp-band__title">WANT HIM ON<br>YOUR LINE-UP?</p>
+    <div class="mp-bleed__actions">
+      <a href="index.html#booking" class="mp-btn primary">BOOK A DATE <span aria-hidden="true">→</span></a>
+      <a href="#descarga" class="mp-btn ghost">DOWNLOAD PRESSKIT</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <img src="../logos/mp-cubo.png" alt="Logo" class="footer-logo">
+    <p>© 2026 MANU PAVEZ · ALL RIGHTS RESERVED</p>
+  </div>
+</footer>
+
+</body>
+</html>

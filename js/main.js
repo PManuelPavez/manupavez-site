@@ -15,6 +15,7 @@ import { initViewportPause } from "./features/viewportPause.js";
 import { initCrtWarp } from "./features/crtWarp.js";
 import { initHeroVideo, initBookingPanel } from "./features/bookingFlyer.js";
 import { initFanSignup } from "./features/fanSignup.js";
+import { initHashJump } from "./features/hashJump.js";
 import { initAnalytics } from "./core/analytics.js";
 import { initApplyBar } from "./features/applyBar.js";
 import { initHome } from "./pages/home.js";
@@ -51,6 +52,7 @@ safeInit("bookingPanel", initBookingPanel);
 safeInit("fanSignup", initFanSignup);
 safeInit("applyBar", initApplyBar);
 safeInit("eventos", initEventos);
+safeInit("hashJump", initHashJump);
 
 // Inits que dependen de Supabase: esperar a que la config esté cargada (timeout: 5s)
 function waitForSupabase(callback, { timeoutMs = 5000, intervalMs = 50 } = {}) {

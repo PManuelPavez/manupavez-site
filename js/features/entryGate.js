@@ -1,4 +1,5 @@
-// entryGate.js — Popup de entrada de /clinicas: "QUIERO EMPEZAR" o "YA SOY ALUMNO" (PIN).
+// entryGate.js — Popup del PIN de alumnos en /clinicas. Se abre con el botón "ALUMNO" o con
+// clinicas.html#alumnos; al entrar a la página NO aparece nada (la venta va directo).
 // Se arma desde JS: clinicas.html no cambia. La seguridad del PIN vive en el
 // servidor (Edge Function pin-login + límite de intentos en la base).
 import { supabase, hasSupabase } from "../data/supabaseClient.js";
@@ -81,11 +82,11 @@ export function initEntryGate() {
   const hash = location.hash;
   if (/access_token|error_description|type=/.test(hash)) return;
   if (new URLSearchParams(location.search).has("code")) return;
-  if (hash === "#reservar" || dismissed()) return;
+  if (hash !== "#alumnos" || dismissed()) return;
 
   supabase.auth.getSession().then(({ data }) => {
     if (data.session) return; // ya está adentro
-    open(hash === "#alumnos" ? "pin" : "choice");
+    open("pin");
   });
 }
 
@@ -123,7 +124,7 @@ function open(initialView) {
     reduce ? done() : setTimeout(done, 420);
   };
 
-  dlg.querySelector("[data-gate-start]").addEventListener("click", () => close(() => scrollToId("reservar")));
+  dlg.querySelector("[data-gate-start]").addEventListener("click", () => close(() => scrollToId("paquetes")));
   dlg.querySelector("[data-gate-student]").addEventListener("click", () => show("pin"));
   dlg.querySelector("[data-gate-back]").addEventListener("click", () => { say(""); show("choice"); });
   dlg.querySelector("[data-gate-email]").addEventListener("click", (e) => {

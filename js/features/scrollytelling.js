@@ -52,7 +52,8 @@ export function initScrollytelling() {
         const target = document.querySelector(id);
         if (!target) return;
         e.preventDefault();
-        lenis.scrollTo(target, { offset: 0 });
+        // Lenis no mira scroll-margin-top: se lo pasamos para no quedar debajo del encabezado fijo
+        lenis.scrollTo(target, { offset: -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0) });
       });
     });
 

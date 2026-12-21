@@ -1,0 +1,129 @@
+/* =================== /clinicas — página de venta del Lab ===================
+   Orden: portada → planes → cómo es → quién → preguntas → consulta → alumnos.
+   Se carga después de theme.css. Formulario base (.lab-form…) en clinicas.css. */
+
+body[data-page="clinicas"] main > .lx-section {
+  width: min(1120px, 100%);
+  max-width: none;
+  margin-inline: auto;
+  padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 40px);
+  text-align: left;
+}
+body[data-page="clinicas"] .lx-section + .lx-section { border-top: 1px solid var(--color-border-soft); }
+body[data-page="clinicas"] main > .lx-section { scroll-margin-top: var(--header-height); }
+body[data-page="clinicas"] .lx-section h2 { margin: 0 0 clamp(20px, 3vw, 32px); text-align: left; }
+body[data-page="clinicas"] .lx-section h2::after { display: none; }
+body[data-page="clinicas"] .lx-section :is(p, dd) { line-height: 1.55; }
+.lx-link { color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--c-lime); }
+.lx-link:hover { color: var(--c-lime); }
+.lx-note { margin: 24px 0 0; max-width: 70ch; color: var(--color-text-muted); font-size: 0.92rem; }
+.lx-note a { color: var(--color-text); }
+
+/* ---------- Portada ---------- */
+body[data-page="clinicas"] .lab-hero.lx-hero { min-height: clamp(520px, 86vh, 800px); }
+.mp-bleed__head .lx-lead { max-width: 34ch; margin: 0 0 24px; font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem); line-height: 1.35; color: #fff; }
+.lx-hero .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.mp-bleed__head .lx-hero__meta { margin: 16px 0 0; font-weight: 600; color: #fff; }
+
+/* ---------- Planes ---------- */
+.lx-plans { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.lx-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
+  background: var(--c-ink-2);
+}
+.lx-plan--main { border-color: var(--c-lime); }
+.lx-plan > * { margin: 0; }
+.lx-plan__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lx-plan__head h3 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
+.lx-plan__status { padding: 6px 10px; border-radius: 3px; background: var(--c-lime); color: var(--c-ink); font-size: 0.8rem; font-weight: 700; }
+.lx-plan__desc { color: var(--color-text-muted); max-width: 42ch; }
+.lx-plan__price { color: var(--color-text-muted); }
+.lx-plan__price strong { margin-right: 4px; font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--color-text); }
+.lx-plan__list { display: grid; gap: 10px; padding: 16px 0 0; border-top: 1px solid var(--color-border-soft); list-style: none; }
+.lx-plan__list li { position: relative; padding-left: 26px; line-height: 1.45; }
+.lx-plan__list li::before { content: ""; position: absolute; left: 2px; top: 0.35em; width: 6px; height: 11px; border: solid var(--c-lime); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.lx-plan__list li.is-top { font-weight: 700; }
+.lx-seats { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 6px; }
+.lx-seats[hidden] { display: none; }
+.lx-seats__dots { display: flex; gap: 5px; }
+.lx-seats__dots i { width: 22px; height: 8px; border: 1px solid var(--c-lime); border-radius: 2px; }
+.lx-seats__dots i.is-taken { background: var(--c-lime); }
+.lx-seats__label { font-size: 0.9rem; font-weight: 600; }
+.lx-plan__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.lx-plan--main .mp-btn { flex: 1 1 240px; }
+.lx-plan__actions .mp-btn { text-align: center; justify-content: center; }
+/* Completo: apagado, pero se sigue leyendo */
+.lx-plan.is-soldout { border-color: var(--color-border-soft); background: transparent; }
+.lx-plan.is-soldout .lx-plan__status { background: var(--color-text); }
+.lx-plan.is-soldout .lx-plan__price strong { color: var(--color-text-muted); }
+.lx-plan.is-soldout .lx-plan__list { color: var(--color-text-muted); }
+.lx-plan.is-soldout .lx-plan__list li::before,
+.lx-plan.is-soldout .lx-seats__dots i { border-color: var(--color-text-muted); }
+.lx-plan.is-soldout .lx-seats__dots i.is-taken { background: var(--color-text-muted); }
+
+/* ---------- Cómo es un mes ---------- */
+.lx-steps { counter-reset: paso; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin: 0; padding: 0; list-style: none; }
+.lx-steps li { counter-increment: paso; padding-top: 14px; border-top: 2px solid var(--color-text); }
+.lx-steps li::before { content: counter(paso); display: block; margin-bottom: 18px; font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--c-lime); }
+.lx-steps h3 { margin: 0 0 8px; font-size: 1.15rem; line-height: 1.2; }
+.lx-steps p { margin: 0; color: var(--color-text-muted); }
+
+/* ---------- Quién enseña + alumnos ---------- */
+.lx-author { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.lx-author img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 25%; border-radius: 6px; }
+.lx-author p { margin: 0 0 20px; max-width: 48ch; font-size: 1.1rem; }
+.lx-facts { margin: 0 0 22px; }
+.lx-facts div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-border-soft); }
+.lx-facts dt { color: var(--color-text-muted); }
+.lx-facts dd { margin: 0; }
+.lx-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); margin-top: clamp(32px, 5vw, 64px); }
+.lx-quotes figure { margin: 0; padding-left: 18px; border-left: 3px solid var(--c-lime); }
+.lx-quotes blockquote { margin: 0 0 12px; font-size: 1.1rem; line-height: 1.5; }
+.lx-quotes figcaption { color: var(--color-text-muted); font-size: 0.9rem; }
+
+/* ---------- Preguntas ---------- */
+.lx-faq { max-width: 760px; }
+.lx-faq details { border-top: 1px solid var(--color-border-soft); }
+.lx-faq details:last-child { border-bottom: 1px solid var(--color-border-soft); }
+.lx-faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; font-weight: 600; cursor: pointer; list-style: none; }
+.lx-faq summary::-webkit-details-marker { display: none; }
+.lx-faq summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--c-lime); }
+.lx-faq details[open] summary::after { content: "−"; }
+.lx-faq summary:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+.lx-faq p { margin: 0 0 18px; max-width: 62ch; color: var(--color-text-muted); }
+
+/* ---------- Consulta ---------- */
+.lab-form-panel.lx-form { max-width: 760px; margin: 0; padding: clamp(20px, 4vw, 40px); border-radius: 6px; border-color: var(--color-border-soft); background: var(--c-ink-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lx-form.lab-form-panel::before, .lx-form.lab-form-panel::after { display: none; }
+body[data-page="clinicas"] .lx-form h2 { margin-bottom: 10px; }
+.lx-form__lead { margin: 0 0 24px; color: var(--color-text-muted); }
+.lx-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lx-form.lab-form-panel .lab-form :is(input, textarea) { border-radius: 4px; background: var(--c-ink); }
+.lx-form.lab-form-panel .lab-form :is(input, textarea):focus { border-color: var(--c-lime); background: var(--c-ink); box-shadow: 0 0 0 1px var(--c-lime); }
+.lx-form.lab-form-panel .lab-form label, .lx-form__legend { font-size: 0.9rem; font-weight: 600; letter-spacing: 0 !important; text-transform: none; color: var(--color-text); }
+.lx-form.lab-form-panel .cl-chips label { border-radius: 4px; }
+.lx-form.lab-form-panel .cl-chips input[type="radio"]:checked + label { background: var(--c-lime); border-color: var(--c-lime); color: var(--c-ink); }
+.lx-form.lab-form-panel .cl-chips input[type="radio"]:focus-visible + label { box-shadow: 0 0 0 2px var(--c-ink), 0 0 0 4px var(--c-lime); }
+
+/* ---------- Alumnos ---------- */
+.lx-students { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px clamp(24px, 5vw, 64px); align-items: start; }
+body[data-page="clinicas"] .lx-students h2 { margin-bottom: 10px; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
+.lx-students p { margin: 0; color: var(--color-text-muted); }
+.lx-auth { display: flex; gap: 8px; margin: 12px 0 8px; }
+.lx-auth input { flex: 1; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--color-border-soft); border-radius: 4px; background: var(--c-ink-2); color: var(--color-text); font: inherit; font-size: 16px; }
+.lx-auth .mp-btn { white-space: nowrap; }
+[data-auth-loggedin] > * + * { margin-top: 12px; }
+.lx-students__beat { grid-column: 1 / -1; }
+
+@media (max-width: 800px) {
+  .lx-plans, .lx-steps, .lx-quotes, .lx-form__row, .lx-students { grid-template-columns: minmax(0, 1fr); }
+  .lx-author { grid-template-columns: minmax(0, 1fr); }
+  .lx-author img { aspect-ratio: 4 / 3; }
+  .lx-hero .hero-ctas .mp-btn, .lx-plan__actions .mp-btn { flex: 1 1 100%; width: 100%; text-align: center; }
+  .lx-facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

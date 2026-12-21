@@ -1,5 +1,5 @@
 // supabase/functions/fans-subscribe/index.ts
-// Alta en la lista de fans desde la web ("Avisame de nuevas fechas"). Consentimiento explícito:
+// Alta en la lista de fans desde la web (inicio) y Frequency Beat: fechas y música nueva. Consentimiento explícito:
 // la persona escribe su mail y toca el botón. Campo trampa (website); repetir el mail no duplica.
 // Las altas desde entradas / lista de espera las hace tickets-checkout (casilla marcada).
 
@@ -24,8 +24,10 @@ Deno.serve(async (req) => {
     p_name: clean(body.name, 120),
     p_phone: "",
     p_city: clean(body.city, 80),
-    p_source: "web",
+    p_source: body.source === "beat" ? "beat" : "web",
     p_event_slug: null,
+    p_wants_music: body.music === true, // solo si el formulario decía "música nueva"
+    p_lang: body.lang === "en" ? "en" : "es",
   });
   if (error) {
     console.error("[fans-subscribe]", error.message);

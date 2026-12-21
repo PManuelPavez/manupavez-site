@@ -1,6 +1,7 @@
 import { supabase, hasSupabase } from "../data/supabaseClient.js";
 import { sendLead } from "../data/leadMailer.js";
 import { track } from "../core/analytics.js";
+import { seats } from "../data/seats.js";
 
 export function initClinicas() {
   const page = document.body.dataset.page;
@@ -10,11 +11,13 @@ export function initClinicas() {
 
   initForm();
 
-  // La grilla de planes solo va en /clinicas — /aplicar no la necesita.
+  if (isClinicas) initInterest();
+
+  // Los planes solo van en /clinicas — /aplicar no los necesita.
   if (isClinicas && hasSupabase()) {
-    loadClinics();
+    loadPlans();
   } else if (isClinicas) {
-    console.warn("[clinicas] Supabase no configurado — listado de clínicas no disponible");
+    console.warn("[clinicas] Supabase no configurado — quedan los planes escritos en el HTML");
   }
 }
 
@@ -137,7 +140,7 @@ function initForm() {
       const utmSource = params.get("utm_source") || "direct";
       const utmMedium = params.get("utm_medium") || "";
       const utmCampaign = params.get("utm_campaign") || "";
-      const origen = [`page:${page}`, `source:${utmSource}`, utmMedium && `medium:${utmMedium}`, utmCampaign && `campaign:${utmCampaign}`]
+      const origen = [`page:${page}`, `source:${utmSource}`, utmMedium && `medium:${utmMedium}`, utmCampaign && `campaign:${utmCampaign}`, data.plan && `plan:${data.plan}`]
         .filter(Boolean).join(" · ");
 
       // Guarda la aplicación para el mail de seguimiento (lab-apply). Si falla, no frena el envío.
@@ -148,12 +151,11 @@ function initForm() {
         {
           Nombre: data.name || "",
           Email: data.email || "",
-          Nivel: data.level || "",
-          Objetivo: data.goal || "",
+          ...(data.plan ? { Plan: planLabel() } : { Nivel: data.level || "", Objetivo: data.goal || "" }),
           Mensaje: data.message || "",
           Origen: origen,
         },
-        { subject: `Aplicación Frequency Lab — ${data.name || "sin nombre"} [${utmSource}]` }
+        { subject: `${data.plan ? `Consulta ${planLabel()}` : "Aplicación Frequency Lab"} — ${data.name || "sin nombre"} [${utmSource}]` }
       );
 
       // Mostrar éxito
@@ -181,6 +183,11 @@ function initForm() {
     }
   });
 
+  // "Frecuencia (lista de espera)": lo que la persona vio en el botón elegido
+  function planLabel() {
+    return form.querySelector('[name="plan"]:checked + label')?.textContent.trim() || "";
+  }
+
   setProgress(0);
 }
 
@@ -202,8 +209,7 @@ function buildLabMailto(data = {}) {
   const body = [
     `Nombre: ${data.name || ""}`,
     `Email: ${data.email || ""}`,
-    `Nivel: ${data.level || ""}`,
-    `Objetivo: ${data.goal || ""}`,
+    ...(data.plan ? [`Plan: ${data.plan}`] : [`Nivel: ${data.level || ""}`, `Objetivo: ${data.goal || ""}`]),
     "",
     "Mensaje:",
     data.message || "",
@@ -212,98 +218,80 @@ function buildLabMailto(data = {}) {
 }
 
 // =========================
-// FORMATOS: mentorías del shop (tabla products)
-// El precio sale del shop: si cambia en el panel, cambia acá también.
+// PLANES: precio, cupos y lo que incluye salen de la tabla products (panel → Productos).
+// El HTML trae los mismos datos escritos, por si la base no responde.
 // =========================
-const usd = (n) => `$${Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
+const usd = (n) => `USD ${Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
+const buyUrl = (slug) => `shop.html?comprar=${encodeURIComponent(slug)}`;
 
-async function loadClinics() {
-  const dynamicContainer = document.querySelector('[data-sb="clinics"]');
-
+async function loadPlans() {
   try {
-    const { data: products } = await supabase
-      .from("products")
-      .select("slug, name, description, kind, category, price_usd, unit")
-      .eq("category", "mentorias")
-      .order("sort");
-    const mentorias = (products || []).filter((p) => p.price_usd);
-
-    // Precio de la tarjeta principal (texto fijo en el HTML)
-    document.querySelectorAll("[data-product-price]").forEach((el) => {
-      const p = mentorias.find((x) => x.slug === el.dataset.productPrice);
-      if (p) el.textContent = usd(p.price_usd);
-    });
-
-    // Las demás mentorías del shop (la Clásica ya está fija en el HTML)
-    const extras = mentorias
-      .filter((p) => !document.querySelector(`[data-product-price="${p.slug}"]`))
-      .map((p) => ({
-        titulo: p.name.replace(/^mentor[ií]a\s*1:1\s*[-–]\s*/i, ""),
-        badge: "Mentoría 1:1",
-        descripcion: p.description || "",
-        lead: "",
-        precio: usd(p.price_usd),
-        periodo: p.unit === "mes" ? "/ mes" : `/ ${p.unit}`,
-        features: [],
-        cupos_totales: 0,
-        cupos_activos: 0,
-        status: "disponible",
-        cta_texto: "Ver en el shop →",
-        cta_link: "shop.html#mentorias",
-      }));
-    if (dynamicContainer) {
-      dynamicContainer.innerHTML = extras.map(renderActiveCard).join("");
-    }
+    const { data, error } = await supabase.from("products").select("*").eq("category", "mentorias").order("sort");
+    if (error) throw error;
+    // Sin las columnas de cupos (base todavía sin actualizar) queda lo escrito en el HTML
+    (data || []).filter((p) => p.price_usd && "seats_total" in p).forEach(renderPlan);
   } catch (err) {
     console.error("[clinicas] Error cargando planes:", err);
   }
 }
 
-function renderActiveCard(p) {
-  const featuresHtml = p.features.length
-    ? `<div class="format-card__includes">
-        <span class="format-card__includes-label">Incluye</span>
-        <ul class="format-list">
-          ${p.features.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
-        </ul>
-      </div>`
-    : "";
+function renderPlan(p) {
+  const card = document.querySelector(`[data-plan="${CSS.escape(p.slug)}"]`);
+  const { left, soldOut } = seats(p);
+  const places = left === 1 ? "Queda 1 lugar" : `Quedan ${left} lugares`;
 
-  const cuposDisponibles = p.cupos_totales - p.cupos_activos;
-  const scarcityHtml = p.cupos_totales > 0
-    ? `<p class="format-card__scarcity">
-        Cupos activos: <strong>${cuposDisponibles} de ${p.cupos_totales}</strong> disponibles.<br>
-        <span class="muted">Cuando se completan, se cierran.</span>
-      </p>`
-    : "";
+  document.querySelectorAll(`[data-plan-price="${CSS.escape(p.slug)}"]`).forEach((el) => { el.textContent = usd(p.price_usd); });
+  document.querySelectorAll(`[data-plan-left="${CSS.escape(p.slug)}"]`).forEach((el) => {
+    el.textContent = left === null ? "Lugares disponibles" : soldOut ? "Cupos completos" : `${places} de ${p.seats_total}`;
+  });
+  // Botones de compra fuera de la tarjeta (portada y botón fijo del celular)
+  document.querySelectorAll(`[data-plan-buy="${CSS.escape(p.slug)}"]`).forEach((el) => {
+    el.textContent = soldOut ? "AVISAME SI SE LIBERA" : "QUIERO MI LUGAR";
+    el.href = soldOut ? "#reservar" : buyUrl(p.slug);
+    if (soldOut) el.dataset.interest = p.name; else delete el.dataset.interest;
+  });
+  if (!card) return;
 
-  const priceHtml = p.precio
-    ? `<div class="format-card__price">
-        <span class="format-card__amount">${escapeHtml(p.precio)}</span>
-        ${p.periodo ? `<span class="format-card__period">${escapeHtml(p.periodo)}</span>` : ""}
-      </div>`
-    : "";
+  card.classList.toggle("is-soldout", soldOut);
+  card.querySelector("[data-plan-name]").textContent = p.name;
+  card.querySelector("[data-plan-status]").textContent = soldOut ? "CUPOS COMPLETOS" : left === null ? "Disponible" : places;
 
-  return `
-    <article class="format-card">
-      <span class="format-card__flag">Disponible ahora</span>
-      <div class="format-card__body">
-        <header class="format-card__head">
-          ${p.badge ? `<span class="format-card__badge">${escapeHtml(p.badge)}</span>` : ""}
-          <h3 class="format-card__title">${escapeHtml(p.titulo)}</h3>
-        </header>
-        ${p.lead ? `<p class="format-card__lead">${escapeHtml(p.lead)}</p>` : ""}
-        ${p.descripcion ? `<p class="format-card__text">${escapeHtml(p.descripcion)}</p>` : ""}
-        ${featuresHtml}
-        <div class="format-card__footer">
-          ${priceHtml}
-          ${scarcityHtml}
-          <a href="${escapeHtml(p.cta_link)}" class="mp-btn orange format-card__cta">
-            ${escapeHtml(p.cta_texto)}
-          </a>
-        </div>
-      </div>
-    </article>`;
+  const features = (Array.isArray(p.features) ? p.features : []).filter((f) => f?.text);
+  if (features.length) {
+    card.querySelector("[data-plan-features]").innerHTML = features
+      .sort((x, y) => Number(Boolean(y.highlight)) - Number(Boolean(x.highlight)))
+      .map((f) => `<li${f.highlight ? ' class="is-top"' : ""}>${escapeHtml(f.text)}</li>`).join("");
+  }
+
+  const seatsEl = card.querySelector("[data-plan-seats]");
+  seatsEl.hidden = left === null;
+  if (left !== null) {
+    seatsEl.innerHTML = `
+      <span class="lx-seats__dots" aria-hidden="true">${p.seats_total <= 12 ? Array.from({ length: p.seats_total }, (_, i) => `<i${i < p.seats_taken ? ' class="is-taken"' : ""}></i>`).join("") : ""}</span>
+      <span class="lx-seats__label">${Math.min(p.seats_taken, p.seats_total)}/${p.seats_total} alumnos</span>`;
+  }
+
+  card.querySelector("[data-plan-actions]").innerHTML = soldOut
+    ? `<a class="mp-btn ghost" href="#reservar" data-interest="${escapeHtml(p.name)}">AVISAME SI SE LIBERA</a>`
+    : `<a class="mp-btn primary" href="${escapeHtml(buyUrl(p.slug))}">QUIERO MI LUGAR</a>
+       <a class="lx-link" href="#reservar" data-interest="${escapeHtml(p.name)}">Tengo una duda antes</a>`;
+
+  const wait = document.querySelector(`[name="plan"][value="${CSS.escape(p.name)}"] + label`);
+  if (wait) wait.textContent = `${p.name}${soldOut ? " (lista de espera)" : ""}`;
+}
+
+// "Avisame" y "Tengo una duda" llegan al formulario con el plan ya elegido.
+// También desde el shop: clinicas.html?plan=Frecuencia#reservar
+function initInterest() {
+  const pick = (name) => {
+    const radio = [...document.querySelectorAll('[data-clinic-form] [name="plan"]')].find((r) => r.value === name);
+    if (radio) radio.checked = true;
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-interest]");
+    if (a) pick(a.dataset.interest);
+  });
+  pick(new URLSearchParams(location.search).get("plan"));
 }
 
 function escapeHtml(s) {

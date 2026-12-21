@@ -3,6 +3,7 @@
 // MEP, monto en ARS, el link de pago y los datos bancarios. Acá solo se muestra.
 import { supabase, hasSupabase } from "../data/supabaseClient.js";
 import { mountTurnstile } from "../features/turnstile.js";
+import { seats } from "../data/seats.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -37,6 +38,7 @@ const ERRORS = {
   invalid_quantity: "Revisá la cantidad.",
   too_many_orders: "Ya generaste varios pedidos seguidos. Revisá tu mail o escribime.",
   fx_unavailable: "No pude obtener el dólar MEP ahora. Probá en un minuto.",
+  sold_out: "Este plan está completo. Si ya sos alumno, usá el mismo email con el que entrás a tu espacio.",
   product_not_available: "Este servicio no está disponible en este momento.",
 };
 
@@ -103,9 +105,10 @@ function renderCard(p, featured) {
   const qty = clampQty(p, chosenQty.get(p.slug) || 1);
   const multi = maxQty(p) > 1;
   const quick = QUICK_QTY.filter((n) => n <= maxQty(p));
-  const tag = p.kind === "plan" ? `<span class="shop-card__tag">Acceso al Lab · 30 días</span>` : "";
+  const { left, soldOut } = seats(p);
+  const tag = p.kind === "plan" ? `<span class="shop-card__tag${soldOut ? " is-soldout" : ""}">${soldOut ? `Cupos completos · ${p.seats_total}/${p.seats_total} alumnos` : `Acceso al Lab · 30 días${left === null ? "" : ` · ${left === 1 ? "queda 1 lugar" : `quedan ${left} lugares`}`}`}</span>` : "";
   return `
-    <article class="shop-card${featured ? " shop-card--featured" : ""}" id="p-${esc(p.slug)}" data-slug="${esc(p.slug)}" data-kind="${esc(p.kind)}">
+    <article class="shop-card${featured ? " shop-card--featured" : ""}${soldOut ? " is-soldout" : ""}" id="p-${esc(p.slug)}" data-slug="${esc(p.slug)}" data-kind="${esc(p.kind)}">
       ${tag}
       <h3 class="shop-card__name">${esc(p.name)}</h3>
       ${p.description ? `<p class="shop-card__desc">${esc(p.description)}</p>` : ""}
@@ -126,7 +129,10 @@ function renderCard(p, featured) {
         </div>` : ""}
       <div class="shop-card__bottom">
         <div data-price>${priceBlock(p, qty)}</div>
-        <button type="button" class="mp-btn ${p.kind === "plan" ? "primary" : "ghost"}" data-buy="${esc(p.slug)}">${multi && qty > 1 ? `COMPRAR ${qty}` : "COMPRAR"}</button>
+        ${soldOut
+          ? `<a class="mp-btn ghost" href="clinicas.html?plan=${encodeURIComponent(p.name)}#reservar">AVISAME SI SE LIBERA</a>
+             <button type="button" class="shop-card__renew" data-buy="${esc(p.slug)}">Ya soy alumno: renovar mi mes</button>`
+          : `<button type="button" class="mp-btn ${p.kind === "plan" ? "primary" : "ghost"}" data-buy="${esc(p.slug)}">${multi && qty > 1 ? `COMPRAR ${qty}` : "COMPRAR"}</button>`}
       </div>
     </article>`;
 }
@@ -339,7 +345,7 @@ async function boot() {
     return;
   }
   const [{ data, error }] = await Promise.all([
-    supabase.from("products").select("slug, name, description, kind, category, price_usd, unit, max_qty, features, fine_print, volume_min_qty, volume_price_usd").order("sort"),
+    supabase.from("products").select("*").order("sort"),
     loadMep(),
   ]);
   if (error) throw error;
@@ -361,8 +367,10 @@ function openFromLink() {
   history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
 
   const p = products.find((x) => x.slug === slug);
-  if (!p) {
-    banner.textContent = "Ese servicio no está disponible en este momento. Mirá las opciones de abajo o escribime.";
+  if (!p || seats(p).soldOut) {
+    banner.textContent = p
+      ? `${p.name} está completo. Mirá las otras opciones o pedí que te avise cuando se libere un lugar.`
+      : "Ese servicio no está disponible en este momento. Mirá las opciones de abajo o escribime.";
     banner.dataset.tone = "pendiente";
     banner.hidden = false;
     return;

@@ -35,8 +35,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, var(--c-ink) 0%, rgba(16, 35, 42, 0.55) 38%, transparent 70%),
-    linear-gradient(to left, rgba(16, 35, 42, 0.7) 0%, transparent 55%);
+    linear-gradient(to top, var(--c-ink) 0%, rgba(10, 10, 10, 0.55) 38%, transparent 70%),
+    linear-gradient(to left, rgba(10, 10, 10, 0.7) 0%, transparent 55%);
 }
 
 .booking-flyer__head {
@@ -200,7 +200,7 @@
   .booking-flyer__media { min-height: 520px; }
   .booking-flyer__img { object-position: 30% 30%; }
   .booking-flyer__media::after {
-    background: linear-gradient(to top, var(--c-ink) 0%, rgba(16, 35, 42, 0.6) 45%, transparent 75%);
+    background: linear-gradient(to top, var(--c-ink) 0%, rgba(10, 10, 10, 0.6) 45%, transparent 75%);
   }
   .booking-flyer__bar { grid-template-columns: minmax(0, 1fr); }
   .booking-stats { justify-content: space-between; gap: 10px; }

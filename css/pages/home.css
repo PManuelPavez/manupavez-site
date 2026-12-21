@@ -10,3 +10,8 @@
 @import url('./home/lab.css');
 @import url('./home/booking.css');
 @import url('./home/instagram.css');
+
+/* Saltos desde el menú: que la barra fija no tape el título.
+   #en-vivo suma más porque la sección entra desplazada (.reveal) y el salto la mide así. */
+#musica { scroll-margin-top: calc(var(--header-height) - 12px); }
+#en-vivo { scroll-margin-top: calc(var(--header-height) + 18px); }

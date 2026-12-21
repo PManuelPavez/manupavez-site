@@ -13,20 +13,20 @@
   --font-secondary: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; /* etiquetas: misma familia, más chica */
 
-  /* Paleta: petróleo (oscuro) + arena (claro) + turquesa + lima señal */
-  --c-ink: #10232a;
-  --c-ink-2: #17323b;
-  --c-ink-3: #21424d;
+  /* Paleta: negro (fondo) + arena (claro) + turquesa y lima solo como acento */
+  --c-ink: #0a0a0a;
+  --c-ink-2: #151515;
+  --c-ink-3: #242424;
   --c-sand: #e8e2d4;
   --c-sand-2: #d9d1bf;
-  --c-sand-ink: #10232a;
-  --c-sand-muted: #4a5a5c;
+  --c-sand-ink: #0a0a0a;
+  --c-sand-muted: #57534a;
   --c-teal: #59c6ba;
   --c-lime: #e9ff6b;
 
   --color-bg: var(--c-ink);
   --color-surface: var(--c-ink-2);
-  --color-surface-soft: #17323bf0;
+  --color-surface-soft: #151515f0;
   --color-border-soft: rgba(232, 226, 212, 0.16);
   --color-text: #f1ece0;
   --color-text-muted: rgba(232, 226, 212, 0.78);
@@ -229,7 +229,7 @@ body{
   z-index: 9999;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(16, 35, 42, 0.95);
+  background: rgba(10, 10, 10, 0.95);
   border: 1px solid color-mix(in oklab, var(--mp-border) 75%, white 10%);
   color: var(--mp-text);
   transform: translateY(-140%);

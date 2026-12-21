@@ -23,8 +23,8 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(120% 140% at 100% 0%, rgba(49, 64, 151, 0.35), transparent 55%),
-    radial-gradient(90% 120% at 0% 100%, rgba(89, 198, 186, 0.16), transparent 60%),
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(255, 255, 255, 0.03), transparent 60%),
     rgba(255, 255, 255, 0.02);
   overflow: hidden;
 }
@@ -99,7 +99,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   padding: 10px 16px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: rgba(16, 35, 42, 0.97);
+  background: rgba(10, 10, 10, 0.97);
   -webkit-backdrop-filter: blur(10px);
           backdrop-filter: blur(10px);
 }
@@ -208,6 +208,8 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
 .shop-card__price span { font-size: 0.8rem; font-weight: 400; font-family: var(--font-secondary); color: var(--color-text-muted); }
 .shop-card__ars { min-height: 1.2em; margin: 0 0 10px; font-size: 0.8rem; color: var(--teal); }
 .shop-card .mp-btn { width: 100%; }
+.shop-card__renew { margin-top: 6px; padding: 8px; border: 0; background: none; color: var(--color-text); font: inherit; font-size: 0.88rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.shop-card__renew:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* Cantidad en la tarjeta (packs de tracks) */
 .shop-card__qty { display: grid; gap: 8px; }
@@ -295,7 +297,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   overscroll-behavior: contain;
 }
 .shop-checkout::backdrop {
-  background: rgba(16, 35, 42, 0.5);
+  background: rgba(10, 10, 10, 0.5);
   -webkit-backdrop-filter: blur(14px);
           backdrop-filter: blur(14px);
 }
@@ -306,7 +308,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   padding: clamp(24px, 5vw, 32px) clamp(18px, 4vw, 28px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-lg);
-  background: rgba(7, 9, 20, 0.97);
+  background: rgba(14, 14, 14, 0.97);
 }
 .shop-checkout__panel[hidden] { display: none; }
 .shop-checkout__panel:focus { outline: none; }
@@ -356,7 +358,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   padding: 11px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(4, 6, 15, 0.98);
+  background: rgba(8, 8, 8, 0.98);
   color: var(--color-text);
   font: inherit;
   font-size: 16px;
@@ -388,7 +390,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
 }
 .shop-method:hover .shop-method__body { border-color: rgba(89, 198, 186, 0.5); }
 .shop-method input:checked + .shop-method__body { border-color: var(--teal); background: var(--teal-soft); }
-.shop-method input:checked + .shop-method__body::before { border-color: var(--teal); box-shadow: inset 0 0 0 4px rgba(7, 9, 20, 1), inset 0 0 0 8px var(--teal); }
+.shop-method input:checked + .shop-method__body::before { border-color: var(--teal); box-shadow: inset 0 0 0 4px rgba(14, 14, 14, 1), inset 0 0 0 8px var(--teal); }
 .shop-method input:focus-visible + .shop-method__body { outline: 2px solid var(--teal); outline-offset: 2px; }
 .shop-method__name { font-weight: 600; }
 .shop-method__hint { font-size: 0.82rem; color: var(--color-text-muted); }
@@ -454,7 +456,7 @@ body[data-page="shop"] { --teal: #59c6ba; --teal-soft: rgba(89, 198, 186, 0.12);
   padding: 3px 10px;
   border-radius: 999px;
   background: linear-gradient(120deg, #59c6ba, #8fa3ff);
-  color: #051014;
+  color: #0a0a0a;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -581,7 +583,7 @@ body[data-page="shop"] .shop-card .mp-btn.ghost:hover { border-color: var(--gree
 /* Checkout */
 .shop-total small, .shop-transfer__amount span { color: var(--green); }
 .shop-method input:checked + .shop-method__body { border-color: var(--violet); background: var(--violet-soft); }
-.shop-method input:checked + .shop-method__body::before { border-color: var(--violet); box-shadow: inset 0 0 0 4px rgba(7, 9, 20, 1), inset 0 0 0 8px var(--violet); }
+.shop-method input:checked + .shop-method__body::before { border-color: var(--violet); box-shadow: inset 0 0 0 4px rgba(14, 14, 14, 1), inset 0 0 0 8px var(--violet); }
 .shop-copy { border-color: rgba(62, 230, 154, 0.6); color: var(--green); }
 .shop-copy:hover { background: var(--green-soft); }
 .shop-title span { background: var(--grad); -webkit-background-clip: text; background-clip: text; }
@@ -606,3 +608,8 @@ body[data-page="shop"] .shop-card .mp-btn.ghost:hover { border-color: var(--gree
   margin: 0 calc(50% - 50vw) clamp(28px, 5vw, 48px);
 }
 .shop-marquee.mp-marquee--alt .mp-marquee__track b { color: var(--green); }
+
+/* Plan completo: apagado; se puede pedir aviso o renovar (al final: pisa los colores de cada plan) */
+.shop .shop-section .shop-card.is-soldout[data-slug] { border-color: var(--line); background: transparent; }
+.shop .shop-section .shop-card.is-soldout[data-slug] .shop-card__tag { background: var(--color-text); color: var(--c-ink); font-weight: 700; }
+.shop .shop-section .shop-card.is-soldout[data-slug] .shop-card__price { color: var(--color-text-muted); background: none; -webkit-text-fill-color: currentColor; }

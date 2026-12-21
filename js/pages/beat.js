@@ -1,7 +1,8 @@
 // beat.js — Frequency Beat: secuenciador educativo (página pública, sin login).
 // Géneros, samples y textos se leen de /beat (ver beat/LEEME.md): se editan sin tocar código.
-// No guarda nada: al recargar, la grilla vuelve a empezar vacía.
+// No guarda nada en el servidor: "Guardar" pone el groove en el link (ver features/beatShare.js).
 import { audioContext, loadVoice, trigger, createSequencer } from "../features/beatEngine.js";
+import { decodeBeat, initBeatSave } from "../features/beatShare.js";
 
 const ROOT = "beat/";
 const STEPS = 16;
@@ -91,6 +92,22 @@ async function initIntro() {
     </button>`).join("");
   $("[data-genre-chips]").innerHTML = genres.map((g) =>
     `<button type="button" class="beat-chip" data-genre="${esc(g.id)}" aria-pressed="false">${esc(g.nombre)}</button>`).join("");
+  initShared();
+}
+
+// Llegó con un groove en el link: hace falta un toque para poder sonar (regla de los navegadores).
+function initShared() {
+  const beat = decodeBeat(location.hash);
+  if (!beat || !genres.some((g) => g.id === beat.genre)) return;
+  $("[data-shared]").hidden = false;
+  $("[data-pick]").textContent = "O empezá uno propio";
+  $("[data-shared-play]").addEventListener("click", async (e) => {
+    await selectGenre(beat.genre, e.currentTarget);
+    for (const id of state.pattern.keys()) if (beat.pattern.has(id)) state.pattern.set(id, [...beat.pattern.get(id)]);
+    paintPattern();
+    if (beat.bpm) setBpm(beat.bpm);
+    setPlaying(true);
+  });
 }
 
 // ── Género ──────────────────────────────────────────────
@@ -265,4 +282,5 @@ $("[data-bpm-range]").addEventListener("input", (e) => setBpm(Number(e.target.va
 // En segundo plano el navegador frena los timers: mejor parar que sonar a los tumbos.
 document.addEventListener("visibilitychange", () => { if (document.hidden) setPlaying(false); });
 
+initBeatSave({ getBeat: () => genre && { genre: genre.id, bpm: state.bpm, pattern: state.pattern } });
 initIntro();

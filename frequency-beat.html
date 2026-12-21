@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="description" content="Secuenciador educativo de Frequency Lab: armá un groove de House, Tech House, Progressive House o Techno y entendé por qué cada golpe va donde va." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://psnprhzowknhfylvgcci.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
   <meta name="theme-color" content="#050509" />
   <meta property="og:title" content="Frequency Beat — El ADN de la música dance" />
   <meta property="og:description" content="Armá un groove y entendé por qué cada golpe va donde va." />
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages/beat.css" />
   <link rel="stylesheet" href="css/theme.css" />
+  <script type="module" src="js/supabase-config.js"></script>
   <script type="module" src="js/pages/beat.js"></script>
 </head>
 <body data-page="beat">
@@ -34,7 +35,7 @@
       <img src="logos/mp-cubo.png" alt="" width="26" height="26" />
       <span>Frequency Lab</span>
     </a>
-    <a class="mp-btn ghost small" href="aplicar.html">QUIERO EMPEZAR</a>
+    <a class="mp-btn ghost small" href="aplicar.html?utm_source=frequency-beat&amp;utm_medium=arriba">QUIERO EMPEZAR</a>
   </header>
 
   <main class="beat-main">
@@ -44,7 +45,11 @@
       <h1 id="beat-title" class="beat-title">Frequency Beat</h1>
       <p class="beat-sub">El ADN de la música dance</p>
       <p class="beat-quote" data-welcome></p>
-      <p class="beat-pick">Elegí un género para empezar</p>
+      <div class="beat-shared" data-shared hidden>
+        <p class="beat-shared__title">Te compartieron un groove</p>
+        <button type="button" class="mp-btn primary" data-shared-play>ESCUCHARLO</button>
+      </div>
+      <p class="beat-pick" data-pick>Elegí un género para empezar</p>
       <div class="beat-genre-list" data-genre-list><p class="beat-muted">Cargando…</p></div>
       <p class="beat-muted beat-sound-note">Subí el volumen. En iPhone, sacá el modo silencio si no escuchás.</p>
       <div class="mp-marquee beat-marquee" aria-hidden="true">
@@ -67,6 +72,7 @@
           <input id="bpm" class="beat-bpm__range" type="range" min="80" max="160" step="1" value="124" data-bpm-range />
         </div>
         <button type="button" class="mp-btn ghost small beat-clear" data-clear>CLEAR</button>
+        <button type="button" class="mp-btn ghost small beat-save" data-save>GUARDAR</button>
       </div>
 
       <div class="beat-clip" aria-hidden="true">
@@ -81,7 +87,7 @@
 
       <aside class="beat-cta">
         <p>Entender el patrón es el primer paso. Lo demás se trabaja en el Lab.</p>
-        <a class="mp-btn primary" href="aplicar.html">QUIERO EMPEZAR</a>
+        <a class="mp-btn primary" href="aplicar.html?utm_source=frequency-beat&amp;utm_medium=secuenciador">QUIERO EMPEZAR</a>
       </aside>
     </section>
   </main>
@@ -97,6 +103,44 @@
       <div class="beat-sheet__actions">
         <button type="button" class="mp-btn primary small" data-sheet-pattern>VER EL PATRÓN</button>
         <button type="button" class="mp-btn ghost small" data-sheet-listen>ESCUCHAR</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Guardar: link del groove + pase al Lab + mail opcional -->
+  <dialog class="beat-sheet" data-save-sheet aria-labelledby="save-title">
+    <div class="beat-sheet__panel">
+      <button type="button" class="beat-sheet__close" data-save-close aria-label="Cerrar">×</button>
+      <div data-save-empty hidden>
+        <h2 class="beat-sheet__title">Todavía no hay groove</h2>
+        <p class="beat-sheet__short">Encendé algunos golpes y después guardalo.</p>
+      </div>
+      <div data-save-full>
+        <p class="beat-kicker">Frequency Beat</p>
+        <h2 id="save-title" class="beat-sheet__title">Tu groove, guardado</h2>
+        <label class="sr-only" for="save-link">Link de tu groove</label>
+        <input id="save-link" class="beat-save__input" type="text" readonly data-save-link />
+        <div class="beat-sheet__actions beat-save__actions">
+          <button type="button" class="mp-btn ghost small" data-save-copy>COPIAR LINK</button>
+          <button type="button" class="mp-btn ghost small" data-save-share hidden>COMPARTIR</button>
+        </div>
+        <p class="beat-save__note" data-save-note role="status" aria-live="polite"></p>
+
+        <section class="beat-save__lab">
+          <h3>El groove ya está. ¿Y el track?</h3>
+          <p>Un compás que funciona es un comienzo. Lo difícil es decidir qué viene después. Eso es lo que trabajamos en Frequency Lab, sobre tu propio proyecto.</p>
+          <a class="mp-btn primary" href="aplicar.html?utm_source=frequency-beat&amp;utm_medium=guardar">QUIERO EMPEZAR</a>
+        </section>
+
+        <form class="beat-save__fan" data-beat-fan novalidate>
+          <label for="beat-email">¿Te aviso de fechas y música nueva? <span>(opcional)</span></label>
+          <div class="beat-save__row">
+            <input id="beat-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="Tu mail" />
+            <button type="submit" class="mp-btn ghost small">AVISAME</button>
+          </div>
+          <input class="mp-signup__trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="beat-save__note" data-beat-fan-note role="status" aria-live="polite">Podés darte de baja cuando quieras.</p>
+        </form>
       </div>
     </div>
   </dialog>

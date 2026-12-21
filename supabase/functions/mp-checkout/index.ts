@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
   if (method === "mercadopago" && !token) return json({ error: "payments_not_configured" }, 503);
 
   // Producto
-  const productQuery = db.from("products").select("id, slug, name, kind, price_usd, active, unit, max_qty, volume_min_qty, volume_price_usd");
+  const productQuery = db.from("products").select("id, slug, name, kind, price_usd, active, unit, max_qty, volume_min_qty, volume_price_usd, seats_total, seats_taken");
   const { data: product } = mode === "admin_link"
     ? await productQuery.eq("id", String(body.product_id || "")).maybeSingle()
     : await productQuery.eq("slug", String(body.product || "")).maybeSingle();
@@ -163,6 +163,12 @@ Deno.serve(async (req) => {
   }
   if (buyerName.length < 2 || buyerName.length > 120) return json({ error: "invalid_name" }, 400);
   if (!EMAIL_RE.test(buyerEmail) || buyerEmail.length > 200) return json({ error: "invalid_email" }, 400);
+
+  // Plan completo: solo puede pagarlo alguien que ya es alumno (renovación). Los links del panel no se frenan.
+  if (mode === "shop" && product.seats_total && product.seats_taken >= product.seats_total) {
+    const { data: current } = await db.from("students").select("id").eq("email", buyerEmail).eq("status", "active").limit(1).maybeSingle();
+    if (!current) return json({ error: "sold_out" }, 409);
+  }
 
   // Anti-spam del shop: máx. 3 órdenes pendientes por email en la última hora
   if (mode === "shop") {

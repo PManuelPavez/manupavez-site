@@ -11,6 +11,7 @@ import {
   adminMarkOrderPaid, adminCancelOrder, adminSetSessionDate, adminNotifyPortal, adminAssignPlanOrder,
 } from "../data/lab.js";
 import { loadStatsSources, computeStats } from "../data/siteStats.js";
+import { initFanMail, setFanMailList } from "../features/fanMail.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -372,7 +373,7 @@ function renderProduct(p) {
     <li class="admin-product${visible ? "" : " is-hidden"}" data-product-id="${esc(p.id)}">
       <div class="admin-product__info">
         <strong>${esc(p.name)}</strong>
-        <small>${esc(CATEGORY_LABEL[p.category] || "Otros")} · ${p.price_usd ? `${usd(p.price_usd)} por ${esc(p.unit)}` : "sin precio"}${p.volume_min_qty ? ` · ${usd(p.volume_price_usd)} desde ${p.volume_min_qty}` : ""}${p.kind === "plan" ? " · activa el acceso al Lab" : ""}</small>
+        <small>${esc(CATEGORY_LABEL[p.category] || "Otros")} · ${p.price_usd ? `${usd(p.price_usd)} por ${esc(p.unit)}` : "sin precio"}${p.volume_min_qty ? ` · ${usd(p.volume_price_usd)} desde ${p.volume_min_qty}` : ""}${p.kind === "plan" ? " · activa el acceso al Lab" : ""}${p.seats_total ? ` · ${p.seats_taken}/${p.seats_total} alumnos${p.seats_taken >= p.seats_total ? " (CUPOS COMPLETOS)" : ""}` : ""}</small>
       </div>
       <button type="button" class="admin-icon${visible ? " is-on" : ""}" data-toggle-visible
         aria-pressed="${visible}" ${p.price_usd ? "" : "disabled"}
@@ -541,6 +542,8 @@ function openProductEditor(p, row) {
     f.namedItem("fine_print").value = p.fine_print || "";
     f.namedItem("volume_min_qty").value = p.volume_min_qty ?? "";
     f.namedItem("volume_price").value = p.volume_price_usd ?? "";
+    f.namedItem("seats_total").value = p.seats_total ?? "";
+    f.namedItem("seats_taken").value = p.seats_taken ?? 0;
   }
   $("[data-product-form-title]").textContent = p ? `Editar: ${p.name}` : "Nuevo producto";
   $("[data-product-submit]").textContent = p ? "GUARDAR CAMBIOS" : "CREAR PRODUCTO";
@@ -592,6 +595,10 @@ productForm.addEventListener("submit", async (e) => {
   if ((volMin === null) !== (volPrice === null)) { say("Para el descuento por cantidad completá los dos campos (o dejá los dos vacíos).", true); return; }
   if (volMin !== null && (volMin < 2 || volMin > 20 || !(volPrice > 0) || volPrice >= price)) { say("Descuento inválido: desde 2 a 20 unidades y un precio menor al normal.", true); return; }
   if (volMin !== null && volMin > maxQty) { say("El descuento empieza en más unidades que el máximo por compra: subí el máximo.", true); return; }
+  const seatsTotal = f.namedItem("seats_total").value ? Math.round(Number(f.namedItem("seats_total").value)) : null;
+  const seatsTaken = Math.round(Number(f.namedItem("seats_taken").value) || 0);
+  if (seatsTotal !== null && (seatsTotal < 1 || seatsTotal > 100)) { say("Los cupos totales van de 1 a 100 (o vacío para no poner límite).", true); return; }
+  if (seatsTaken < 0 || seatsTaken > (seatsTotal ?? 100)) { say("Los cupos ocupados no pueden superar el total.", true); return; }
   const features = f.namedItem("features").value.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 12)
     .map((l) => (l.startsWith("*") ? { text: l.replace(/^\*\s*/, "").slice(0, 200), highlight: true } : { text: l.slice(0, 200), highlight: false }));
   const btn = $("[data-product-submit]");
@@ -611,6 +618,8 @@ productForm.addEventListener("submit", async (e) => {
       fine_print: f.namedItem("fine_print").value.trim(),
       volume_min_qty: volMin,
       volume_price_usd: volPrice === null ? null : Math.round(volPrice * 100) / 100,
+      seats_total: seatsTotal,
+      seats_taken: seatsTaken,
     });
     say(`${name}: ${editing ? "cambios guardados" : "producto creado"}.`);
     await loadShop();
@@ -892,13 +901,14 @@ statsForm?.addEventListener("submit", async (e) => {
 const leadsRowsEl = $("[data-leads-rows]");
 const leadsSearch = $("[data-leads-search]");
 let leads = [];
-const SOURCE_LABEL = { aplicar: "Aplicar al Lab", clinicas: "Clínicas", tickets: "Entradas", waitlist: "Lista de espera", web: "Web" };
+const SOURCE_LABEL = { aplicar: "Aplicar al Lab", clinicas: "Clínicas", tickets: "Entradas", waitlist: "Lista de espera", web: "Web", beat: "Frequency Beat" };
 // Las consultas guardan "page:aplicar · source:instagram": mostramos la página (y de dónde vino)
 const srcLabel = (s) => {
   if (!s) return "—";
   const page = /page:([\w-]+)/.exec(s)?.[1];
   const from = /source:([\w-]+)/.exec(s)?.[1];
-  if (page) return `${SOURCE_LABEL[page] || page}${from ? ` (${from})` : ""}`;
+  const plan = /plan:([^·]+)/.exec(s)?.[1]?.trim();
+  if (page) return `${SOURCE_LABEL[page] || page}${from ? ` (${from})` : ""}${plan ? ` · ${plan}` : ""}`;
   return SOURCE_LABEL[s] || s;
 };
 const matches = (q, ...fields) => !q || fields.some((f) => String(f ?? "").toLowerCase().includes(q));
@@ -1010,7 +1020,7 @@ function renderFans() {
   fansRowsEl.innerHTML = list.length ? list.map((f) => `<tr${f.unsubscribed_at ? ' class="is-off"' : ""}>
       <th scope="row">${esc(f.name || "Sin nombre")}<small><a href="mailto:${esc(f.email)}">${esc(f.email)}</a>${f.phone ? ` · ${esc(f.phone)}` : ""}</small></th>
       <td>${esc(f.city || "—")}</td>
-      <td>${esc(srcLabel(f.source))}<small>${esc(f.event_slug || "")}</small></td>
+      <td>${esc(srcLabel(f.source))}<small>${esc([f.event_slug, f.wants_music ? "fechas y música" : "solo fechas", f.lang === "en" ? "inglés" : ""].filter(Boolean).join(" · "))}</small></td>
       <td>${esc(fmt(f.created_at))}${f.unsubscribed_at ? `<small>Se dio de baja el ${esc(fmt(f.unsubscribed_at))}</small>` : ""}</td>
     </tr>`).join("")
     : `<tr><td colspan="4" class="admin-empty">${q ? "Ningún fan coincide con la búsqueda." : "Todavía no hay fans en la lista."}</td></tr>`;
@@ -1018,22 +1028,24 @@ function renderFans() {
 
 async function loadFans() {
   const { data, error } = await supabase.from("fans")
-    .select("email,name,phone,city,source,event_slug,created_at,unsubscribed_at")
+    .select("email,name,phone,city,source,event_slug,created_at,unsubscribed_at,wants_music,lang")
     .order("created_at", { ascending: false }).limit(5000);
   $("[data-fans]").hidden = false;
   if (error) { fansRowsEl.innerHTML = `<tr><td colspan="4" class="admin-empty">No se pudo cargar la lista.</td></tr>`; return; }
   fans = data || [];
   renderFans();
+  setFanMailList(fans);
 }
+initFanMail({ say, reload: loadFans });
 fansSearch?.addEventListener("input", renderFans);
 fansUnsub?.addEventListener("change", renderFans);
 
 $("[data-fans-csv]")?.addEventListener("click", () => {
   const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = fans.filter((f) => !f.unsubscribed_at)
-    .map((f) => [f.name, f.email, f.phone, f.city, srcLabel(f.source), f.event_slug, fmt(f.created_at)].map(cell).join(","));
+    .map((f) => [f.name, f.email, f.phone, f.city, srcLabel(f.source), f.event_slug, fmt(f.created_at), f.lang === "en" ? "Inglés" : "Español"].map(cell).join(","));
   if (!rows.length) { say("No hay fans suscriptos para descargar.", true); return; }
-  const csv = "﻿" + ["Nombre,Email,Teléfono,Ciudad,Cómo llegó,Evento,Alta", ...rows].join("\n");
+  const csv = "﻿" + ["Nombre,Email,Teléfono,Ciudad,Cómo llegó,Evento,Alta,Idioma", ...rows].join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = `fans-${todayISO()}.csv`;

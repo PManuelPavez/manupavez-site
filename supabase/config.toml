@@ -106,6 +106,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/fans-subscribe/index.ts"
 
+[functions.fans-broadcast]
+enabled = true
+# Solo admin (mails a fans): el JWT y profiles.is_admin se verifican adentro
+verify_jwt = false
+entrypoint = "./functions/fans-broadcast/index.ts"
+
 [functions.lab-mail-sample]
 enabled = true
 # Se llama a mano con una clave de servicio (se verifica adentro): manda ejemplos de los mails del Lab
