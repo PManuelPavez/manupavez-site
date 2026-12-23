@@ -38,10 +38,12 @@
         <a href="#link-especial" data-view-link>Link de pago especial</a>
 
         <p class="dash-nav__group">Booking</p>
+        <a href="#booking" data-view-link>Pedidos de fecha <span class="dash-count" data-nav-count="booking" hidden></span></a>
         <a href="#fechas" data-view-link>Fechas ocupadas</a>
         <a href="booking.html" class="dash-nav__out" target="_blank" rel="noopener">Calendario público</a>
 
         <p class="dash-nav__group">Web</p>
+        <a href="#visitas" data-view-link>Visitas</a>
         <a href="#numeros" data-view-link>Números de la home</a>
         <a href="#fans" data-view-link>Fans</a>
         <a href="ventas.html" class="dash-nav__out">Ventas de entradas</a>
@@ -266,6 +268,48 @@
             </tr>
           </thead>
           <tbody data-leads-rows></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── VISITAS (site_hits: totales por día) ── -->
+    <section class="admin-block" id="visitas" data-traffic hidden aria-labelledby="visitas-title">
+      <header class="admin-block__head">
+        <h2 id="visitas-title" class="admin-block__title">Visitas</h2>
+      </header>
+      <p class="admin-note">Cuánta gente entra a la web, de dónde llega y qué toca. Son totales: no se guarda quién es cada persona. Los equipos donde entraste a este panel no se cuentan.</p>
+      <div class="admin-toolbar">
+        <select data-traffic-days aria-label="Período">
+          <option value="7">Últimos 7 días</option>
+          <option value="30" selected>Últimos 30 días</option>
+          <option value="90">Últimos 90 días</option>
+        </select>
+      </div>
+      <div class="tr" data-traffic-body></div>
+    </section>
+
+    <!-- ── PEDIDOS DE FECHA (booking_leads) ── -->
+    <section class="admin-block" id="booking" data-bookings hidden aria-labelledby="bookings-title">
+      <header class="admin-block__head">
+        <h2 id="bookings-title" class="admin-block__title">Pedidos de fecha</h2>
+      </header>
+      <p class="admin-note">Lo que llega por el formulario de booking, en español y en inglés. También te sigue llegando por mail. Tocá la dirección para responder.</p>
+      <div class="admin-toolbar">
+        <label class="admin-toolbar__check"><input type="checkbox" data-bookings-all /> Mostrar descartados</label>
+        <span class="admin-toolbar__count" data-bookings-count></span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-table--leads">
+          <thead>
+            <tr>
+              <th scope="col">Persona</th>
+              <th scope="col">Evento</th>
+              <th scope="col">Mensaje</th>
+              <th scope="col">Llegó</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody data-bookings-rows></tbody>
         </table>
       </div>
     </section>

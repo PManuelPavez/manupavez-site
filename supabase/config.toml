@@ -94,6 +94,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/lab-apply/index.ts"
 
+[functions.booking-lead]
+enabled = true
+# Público (formulario de booking): campo trampa + límites por mail/día
+verify_jwt = false
+entrypoint = "./functions/booking-lead/index.ts"
+
 [functions.lab-followup]
 enabled = true
 # Solo pg_cron (secreto de Vault lab_notify_secret)

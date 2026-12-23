@@ -12,6 +12,9 @@ import {
 } from "../data/lab.js";
 import { loadStatsSources, computeStats } from "../data/siteStats.js";
 import { initFanMail, setFanMailList } from "../features/fanMail.js";
+import { loadTraffic, fetchTraffic, trendText } from "../features/adminTraffic.js";
+import { initBookings, loadBookings } from "../features/adminBooking.js";
+import { skipThisDevice } from "../core/analytics.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -797,6 +800,8 @@ const QUICK_LINKS = [
   ["#pedidos", "Pedidos del shop", "Marcar transferencias como pagadas"],
   ["#link-especial", "Link de pago especial", "Precio a medida para un alumno"],
   ["#consultas", "Consultas del Lab", "Quién aplicó y si ya le salió el mail de seguimiento"],
+  ["#booking", "Pedidos de fecha", "Quién quiere contratarte y en qué quedó cada pedido"],
+  ["#visitas", "Visitas", "Cuánta gente entra, de dónde llega y qué toca"],
   ["#fechas", "Fechas ocupadas", "Marcar o liberar días del calendario de booking"],
   ["#fans", "Fans", "La lista de suscriptos, con buscador y descarga"],
   [SB_EDITOR, "Base de datos", "La pantalla técnica de Supabase, para casos raros"],
@@ -820,7 +825,10 @@ async function loadOverview() {
     `<li><a href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""}><strong>${esc(label)}</strong><span>${esc(help)}</span></a></li>`).join("");
   box.hidden = false;
 
-  const { data: o, error } = await supabase.rpc("admin_overview");
+  const [{ data: o, error }, traffic] = await Promise.all([
+    supabase.rpc("admin_overview"),
+    fetchTraffic(7).catch(() => null), // sin visitas, el resto del resumen se ve igual
+  ]);
   if (error || !o) { $("[data-ov-cards]").innerHTML = `<p class="admin-note">No se pudo cargar el resumen.</p>`; return; }
   setNavCount("pedidos", o.shop_pending ?? 0);
 
@@ -833,6 +841,7 @@ async function loadOverview() {
       [[`ventas.html?evento=${encodeURIComponent(ev.slug)}`, "VENTAS"], ["puerta.html", "PUERTA"], [`${ev.slug}.html`, "PÁGINA DE VENTA"]],
     );
   });
+  if (traffic) cards.push(ovCard("Visitas a la web", num(traffic.visits), ["en los últimos 7 días", trendText(traffic)], [["#visitas", "VER VISITAS"]]));
   cards.push(ovCard("Consultas del Lab", String(o.leads_30d ?? 0),
     ["en los últimos 30 días", o.followups_pending ? `${o.followups_pending} sin seguimiento todavía` : "Seguimientos al día"],
     [["#consultas", "VER CONSULTAS"], ["#alumnos", "ALUMNOS"]]));
@@ -841,7 +850,7 @@ async function loadOverview() {
     [["#fans", "VER LISTA"]]));
   cards.push(ovCard("Booking", `${o.busy_days_90 ?? 0} días ocupados`,
     ["próximos 90 días", (o.next_busy || []).length ? `Próximos: ${(o.next_busy || []).slice(0, 3).map(dayLabel).join(", ")}` : "Sin fechas ocupadas cargadas"],
-    [["#fechas", "CARGAR FECHAS"], ["booking.html", "VER CALENDARIO"]]));
+    [["#booking", "VER PEDIDOS"], ["#fechas", "CARGAR FECHAS"], ["booking.html", "VER CALENDARIO"]]));
   cards.push(ovCard("Shop", `${o.shop_pending ?? 0} pendientes`,
     [`${o.shop_paid_30d ?? 0} pagados en los últimos 30 días`],
     [["#pedidos", "VER PEDIDOS"]]));
@@ -1087,6 +1096,8 @@ function setNavCount(key, n, what = "pendientes") {
   el.setAttribute("aria-label", `${n} ${what}`);
 }
 
+initBookings({ say, setCount: setNavCount });
+
 async function boot() {
   if (!hasSupabase() || !supabase) { say("Supabase no configurado.", true); return; }
   const { data: { session } } = await supabase.auth.getSession();
@@ -1097,6 +1108,7 @@ async function boot() {
   if (!(await isAdmin())) { say("Esta cuenta no tiene acceso al panel.", true); return; }
 
   say("");
+  skipThisDevice(); // las visitas de Manu no se cuentan
   actions.hidden = false;
   pinbar.hidden = false;
   shopEl.hidden = false;
@@ -1111,6 +1123,8 @@ async function boot() {
     loadLeads().catch((e) => console.error("[admin] consultas", e)),
     loadBusy().catch((e) => console.error("[admin] fechas", e)),
     loadFans().catch((e) => console.error("[admin] fans", e)),
+    loadBookings().catch((e) => console.error("[admin] pedidos de fecha", e)),
+    loadTraffic(),
   ]);
 }
 

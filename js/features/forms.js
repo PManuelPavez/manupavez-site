@@ -97,6 +97,9 @@ export function initContactForm() {
     submitBtn.disabled = true;
     setNote(t.form.sending);
 
+    // Copia en el panel (booking-lead). Si falla, no frena el envío.
+    saveBookingLead(data, form);
+
     // Envío directo al mail (FormSubmit) — sin API keys
     try {
       await sendLead(
@@ -138,6 +141,20 @@ export function initContactForm() {
     btn.disabled = false;
     btn.textContent = label;
   }
+}
+
+// Panel → Pedidos de fecha. keepalive: llega aunque se abra el mail o se cambie de página.
+function saveBookingLead(data, form) {
+  const url = window.MP_SUPABASE?.url;
+  if (!url) return;
+  // La fecha del calendario vale solo si sigue escrita en el mensaje
+  const { eventDate, eventPhrase } = form.dataset;
+  fetch(`${url}/functions/v1/booking-lead`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...data, lang, event_date: eventDate && data.message.includes(eventPhrase) ? eventDate : null }),
+    keepalive: true,
+  }).catch(() => {});
 }
 
 function buildMailto({ name, email, type, message }) {

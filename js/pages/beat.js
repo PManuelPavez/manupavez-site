@@ -3,6 +3,7 @@
 // No guarda nada en el servidor: "Guardar" pone el groove en el link (ver features/beatShare.js).
 import { audioContext, loadVoice, trigger, createSequencer } from "../features/beatEngine.js";
 import { decodeBeat, initBeatSave } from "../features/beatShare.js";
+import { initAnalytics, track } from "../core/analytics.js";
 
 const ROOT = "beat/";
 const STEPS = 16;
@@ -226,6 +227,8 @@ function loadRowPattern(rowId) {
   paintPattern();
 }
 
+let played = false; // se cuenta una vez por visita a la página
+
 // ── Transporte ─────────────────────────────────────────
 function setBpm(v) {
   state.bpm = Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(v) || 124));
@@ -235,6 +238,7 @@ function setBpm(v) {
 
 function setPlaying(on) {
   if (on) seq.start(); else seq.stop();
+  if (on && !played) { played = true; track("beat-play"); }
   const btn = $("[data-play]");
   btn.setAttribute("aria-pressed", String(on));
   $("[data-play-label]").textContent = on ? "STOP" : "PLAY";
@@ -284,3 +288,4 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) setPl
 
 initBeatSave({ getBeat: () => genre && { genre: genre.id, bpm: state.bpm, pattern: state.pattern } });
 initIntro();
+initAnalytics();

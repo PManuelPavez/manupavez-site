@@ -89,6 +89,8 @@ export async function initBookingCalendar() {
     if (msg) {
       const clean = msg.value.replace(/^(Fecha que me interesa|Date I'm interested in): [^.]*\. /, "");
       msg.value = T.pick(long) + clean;
+      msg.form.dataset.eventDate = btn.dataset.day; // la usa forms.js para el panel
+      msg.form.dataset.eventPhrase = T.pick(long).trim();
     }
     const open = document.querySelector("[data-booking-open]");
     const panel = document.querySelector("[data-booking-panel]");

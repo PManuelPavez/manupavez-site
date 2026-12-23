@@ -1,0 +1,54 @@
+/* Home · Frequency Beat: invitación al secuenciador gratis (la grilla es decorativa). */
+#beat.beat-promo { padding-block: clamp(24px, 3.5vw, 44px) 0; }
+
+.beat-promo__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 22px clamp(22px, 3vw, 40px);
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--mp-border);
+  border-radius: 6px;
+  background: var(--c-ink-2);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+.beat-promo__card:hover,
+.beat-promo__card:focus-visible { border-color: var(--color-accent-2); }
+#beat.beat-promo h2 { margin: 0 0 8px; font-size: clamp(1.76rem, 1.05rem + 1.72vw, 2.31rem); }
+.beat-promo__desc { max-width: 46ch; margin: 0 0 18px; line-height: 1.55; color: var(--color-text-muted); }
+
+.beat-promo__grid { --label: 56px; position: relative; display: grid; gap: 6px; }
+.beat-promo__row { display: grid; grid-template-columns: var(--label) repeat(16, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.beat-promo__row span { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--color-text-muted); }
+.beat-promo__row i { height: clamp(24px, 3vw, 34px); border-radius: 3px; background: rgba(255, 255, 255, 0.07); }
+.beat-promo__row i:nth-child(4n + 2) { background: rgba(255, 255, 255, 0.13); }
+.beat-promo__row i.on { background: var(--color-accent-2); }
+/* Cabezal que recorre el compás a 124 BPM (4 tiempos ≈ 1,94 s) */
+.beat-promo__head {
+  position: absolute;
+  inset: 0 0 0 calc(var(--label) + 3px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.beat-promo__head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 6.25%;
+  background: rgba(255, 255, 255, 0.22);
+  animation: beat-promo-head 1.94s steps(16) infinite;
+}
+@keyframes beat-promo-head { to { transform: translateX(1600%); } }
+@media (prefers-reduced-motion: reduce) { .beat-promo__head { display: none; } }
+
+@media (max-width: 760px) {
+  .beat-promo__card { grid-template-columns: minmax(0, 1fr); }
+  .beat-promo__grid { --label: 44px; order: -1; }
+  .beat-promo__row { gap: 2px; }
+  .beat-promo .mp-btn { display: flex; justify-content: center; }
+}

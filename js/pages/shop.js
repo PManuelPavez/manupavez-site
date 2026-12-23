@@ -4,6 +4,7 @@
 import { supabase, hasSupabase } from "../data/supabaseClient.js";
 import { mountTurnstile } from "../features/turnstile.js";
 import { seats } from "../data/seats.js";
+import { initAnalytics, track } from "../core/analytics.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -222,6 +223,7 @@ async function openCheckout(slug) {
   if (data.session?.user?.email && !emailInput.value) emailInput.value = data.session.user.email;
 
   dlg.showModal();
+  track("shop-checkout");
   captcha ||= await mountTurnstile($("[data-captcha]"));
   (form.elements.namedItem("name").value ? emailInput : form.elements.namedItem("name")).focus();
 }
@@ -319,6 +321,7 @@ form.addEventListener("submit", async (e) => {
     const body = await res.json().catch(() => ({}));
     captcha?.reset();
     if (res.ok && chosen === "transferencia" && body.transfer?.alias) {
+      track("shop-pago");
       say("", false);
       showTransfer(body);
       return;
@@ -326,6 +329,7 @@ form.addEventListener("submit", async (e) => {
     // Solo se redirige a MercadoPago (nunca a una URL arbitraria)
     const target = String(body.init_point || "");
     if (res.ok && /^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//i.test(target)) {
+      track("shop-pago");
       say("Te llevamos a MercadoPago…", false);
       location.href = target;
       return;
@@ -339,6 +343,7 @@ form.addEventListener("submit", async (e) => {
 });
 
 async function boot() {
+  initAnalytics();
   showReturnBanner();
   if (!hasSupabase() || !supabase) {
     root.innerHTML = `<p class="muted">El shop no está disponible en este momento.</p>`;

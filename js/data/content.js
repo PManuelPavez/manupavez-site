@@ -344,29 +344,3 @@ export async function getMaterialAlumnos() {
   if (error) throw error;
   return data || [];
 }
-// --- Leads (contacto/booking) ---
-// Si no existe tabla o RLS bloquea, forms.js ya cae a mailto (plan B).
-export async function insertBookingLead(payload) {
-  const sb = ensure();
-
-  const candidates = ["booking_leads", "contact_leads", "leads", "contact_messages"];
-  let lastError = null;
-
-  for (const table of candidates) {
-    const { error } = await sb.from(table).insert([payload]);
-    if (!error) return { table };
-
-    lastError = error;
-    const msg = String(error?.message || "").toLowerCase();
-
-    // tabla inexistente => probá la siguiente
-    if (msg.includes("schema cache") || msg.includes("not found") || msg.includes("could not find")) {
-      continue;
-    }
-
-    // cualquier otro error (RLS/401/validación) => lo reportamos para que forms haga fallback
-    throw error;
-  }
-
-  throw lastError || new Error("No hay tabla disponible para guardar leads");
-}

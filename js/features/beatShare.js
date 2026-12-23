@@ -1,6 +1,8 @@
 // beatShare.js — "Guardá tu groove": el beat entero viaja en el link (después del #), sin base de datos.
 // Formato: #g=house&b=124&p=kick:8888,clap:0808  (16 pasos por fila = 4 cifras hexadecimales)
 
+import { track } from "../core/analytics.js";
+
 const STEPS = 16;
 
 export function encodeBeat({ genre, bpm, pattern }) {
@@ -40,6 +42,7 @@ export function initBeatSave({ getBeat }) {
     $("[data-save-empty]").hidden = !empty;
     $("[data-save-full]").hidden = empty;
     if (!empty) {
+      track("beat-guardar");
       const hash = encodeBeat(beat);
       history.replaceState(null, "", hash); // recargar o guardar en favoritos también lo conserva
       input.value = location.origin + location.pathname + hash;
@@ -83,6 +86,7 @@ export function initBeatSave({ getBeat }) {
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
+      track("fans-alta");
       fanNote.textContent = "¡Listo! Te aviso cuando haya fecha o tema nuevo.";
     } catch {
       fanNote.textContent = "No se pudo anotar. Probá de nuevo.";

@@ -4,6 +4,9 @@
 // ?rrpp=CODIGO se guarda 7 días en este navegador.
 
 import { mountTurnstile } from "../features/turnstile.js";
+import { initAnalytics } from "../core/analytics.js";
+
+initAnalytics();
 
 const SLUG = "pergamino";
 const MAX_QTY = 6;

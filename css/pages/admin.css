@@ -916,3 +916,33 @@ body[data-page="admin"] { background: var(--s-ink, #0a0a0a); }
 .fanmail-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fanmail-history li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); }
 .fanmail-history small { display: block; color: var(--color-text-muted); }
+
+/* Visitas */
+.tr { display: grid; gap: 18px; }
+.tr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; align-items: start; }
+.tr-card { min-width: 0; padding: 18px; border-radius: 12px; background: var(--s-ink-2); overflow-x: auto; }
+.tr-card .admin-h3 { margin: 0 0 12px; }
+.tr-days { display: flex; align-items: flex-end; gap: 2px; height: 110px; margin-top: 18px; }
+.tr-days i { flex: 1; min-width: 1px; border-radius: 2px 2px 0 0; background: var(--color-accent-2); }
+.tr-axis { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 0.78rem; color: var(--color-text-muted); }
+.tr-steps, .tr-bars { list-style: none; margin: 0; padding: 0; }
+.tr-steps li { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--a-line); }
+.tr-steps li:first-child { border-top: 0; }
+.tr-steps strong { flex: none; min-width: 3ch; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.tr-steps span { color: var(--color-text-muted); font-size: 0.9rem; }
+.tr-bars { display: grid; gap: 4px; }
+.tr-bars li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; font-size: 0.9rem; }
+.tr-bars li > :not(.tr-bars__fill) { position: relative; }
+.tr-bars__fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: rgba(89, 198, 186, 0.2); }
+.tr-bars strong { font-variant-numeric: tabular-nums; }
+.dash .tr-table { min-width: 0; }
+.tr-table td { font-variant-numeric: tabular-nums; }
+.dash :is([data-traffic-days], [data-booking-status]) {
+  min-height: 40px;
+  padding: 6px 34px 6px 12px;
+  border: 1px solid var(--a-line-2);
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.24);
+  color: var(--color-text);
+  font: inherit;
+}
