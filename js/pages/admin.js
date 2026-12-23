@@ -14,6 +14,7 @@ import { loadStatsSources, computeStats } from "../data/siteStats.js";
 import { initFanMail, setFanMailList } from "../features/fanMail.js";
 import { loadTraffic, fetchTraffic, trendText } from "../features/adminTraffic.js";
 import { initBookings, loadBookings } from "../features/adminBooking.js";
+import { initWaitlist, loadWaitlist } from "../features/adminWaitlist.js";
 import { skipThisDevice } from "../core/analytics.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -1097,6 +1098,7 @@ function setNavCount(key, n, what = "pendientes") {
 }
 
 initBookings({ say, setCount: setNavCount });
+initWaitlist({ say, setCount: setNavCount });
 
 async function boot() {
   if (!hasSupabase() || !supabase) { say("Supabase no configurado.", true); return; }
@@ -1124,6 +1126,7 @@ async function boot() {
     loadBusy().catch((e) => console.error("[admin] fechas", e)),
     loadFans().catch((e) => console.error("[admin] fans", e)),
     loadBookings().catch((e) => console.error("[admin] pedidos de fecha", e)),
+    loadWaitlist().catch((e) => console.error("[admin] lista de espera", e)),
     loadTraffic(),
   ]);
 }

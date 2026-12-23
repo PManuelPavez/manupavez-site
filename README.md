@@ -98,6 +98,7 @@ generan dentro de la base, en Vault: nadie los ve ni los copia.
 | `mp-webhook` | MercadoPago | Confirma el pago y activa lo que corresponde |
 | `order-mark-paid` | panel | Marca una orden como pagada a mano |
 | `finance-sheet` | al pagarse una orden | Agrega la fila a la planilla de finanzas |
+| `waitlist-mail` | admin (Lista de espera) | Escribe a quienes esperan un lugar en un plan del Lab |
 | `booking-lead` | web (formulario de booking) | Guarda el pedido de fecha en el panel |
 | `fans-subscribe` | web ("Avisame de nuevas fechas") | Alta en la lista de fans |
 | `tickets-checkout` | página de entradas | Compra de entradas y lista de espera |

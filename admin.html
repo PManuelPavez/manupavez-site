@@ -31,6 +31,7 @@
         <p class="dash-nav__group">Lab</p>
         <a href="#alumnos" data-view-link>Alumnos</a>
         <a href="#consultas" data-view-link>Consultas <span class="dash-count" data-nav-count="consultas" hidden></span></a>
+        <a href="#lista-espera" data-view-link>Lista de espera <span class="dash-count" data-nav-count="lista-espera" hidden></span></a>
 
         <p class="dash-nav__group">Shop</p>
         <a href="#pedidos" data-view-link>Pedidos <span class="dash-count" data-nav-count="pedidos" hidden></span></a>
@@ -270,6 +271,52 @@
           <tbody data-leads-rows></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- ── LISTA DE ESPERA (lab_waitlist) ── -->
+    <section class="admin-block" id="lista-espera" data-wait hidden aria-labelledby="espera-title">
+      <header class="admin-block__head">
+        <h2 id="espera-title" class="admin-block__title">Lista de espera</h2>
+      </header>
+      <p class="admin-note">Quienes tocaron “Avisame si se libera” en un plan completo, por orden de llegada. Cuando alguien entra o ya no quiere esperar, cambiale el estado y deja de recibir estos mails.</p>
+      <div class="admin-toolbar">
+        <label class="admin-toolbar__check"><input type="checkbox" data-wait-all /> Mostrar a los que ya no esperan</label>
+        <span class="admin-toolbar__count" data-wait-count></span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Persona</th>
+              <th scope="col">Plan</th>
+              <th scope="col">Mensaje</th>
+              <th scope="col">Se anotó</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody data-wait-rows></tbody>
+        </table>
+      </div>
+
+      <h3 class="admin-h3">Escribirles</h3>
+      <form class="admin-linkform" data-wait-form novalidate>
+        <label>A quienes esperan <select name="plan"></select></label>
+        <label>Qué les querés decir <select name="kind"></select></label>
+        <label class="admin-linkform__wide">Asunto <input name="subject" type="text" maxlength="150" autocomplete="off" /></label>
+        <label class="admin-linkform__wide">Texto (dejá una línea en blanco para separar párrafos)
+          <textarea name="body" rows="8" maxlength="5000"></textarea></label>
+        <label>Botón: texto (opcional) <input name="cta_label" type="text" maxlength="40" autocomplete="off" /></label>
+        <label>Botón: link <input name="cta_url" type="url" maxlength="500" autocomplete="off" placeholder="https://" /></label>
+        <div class="admin-linkform__wide">
+          <p class="admin-note" data-wait-audience></p>
+          <div class="fanmail-preview" data-wait-preview aria-label="Vista previa"></div>
+        </div>
+        <button type="button" class="mp-btn ghost small" data-wait-test>MANDARME UNA PRUEBA</button>
+        <button type="button" class="mp-btn primary small" data-wait-send>MANDAR</button>
+      </form>
+
+      <h3 class="admin-h3">Mails enviados</h3>
+      <div data-wait-history></div>
     </section>
 
     <!-- ── VISITAS (site_hits: totales por día) ── -->

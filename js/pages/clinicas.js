@@ -1,5 +1,6 @@
 import { supabase, hasSupabase } from "../data/supabaseClient.js";
 import { sendLead } from "../data/leadMailer.js";
+import { ARTIST, addStructuredData, planSchema } from "../core/structuredData.js";
 import { track } from "../core/analytics.js";
 import { seats } from "../data/seats.js";
 
@@ -198,7 +199,7 @@ function saveLabLead(d) {
   fetch(`${url}/functions/v1/lab-apply`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: d.name, email: d.email, level: d.level, goal: d.goal, message: d.message, source: d.source }),
+    body: JSON.stringify({ name: d.name, email: d.email, level: d.level, goal: d.goal, message: d.message, source: d.source, plan: d.plan }),
     keepalive: true,
   }).catch(() => {});
 }
@@ -229,7 +230,20 @@ async function loadPlans() {
     const { data, error } = await supabase.from("products").select("*").eq("category", "mentorias").order("sort");
     if (error) throw error;
     // Sin las columnas de cupos (base todavía sin actualizar) queda lo escrito en el HTML
-    (data || []).filter((p) => p.price_usd && "seats_total" in p).forEach(renderPlan);
+    const plans = (data || []).filter((p) => p.price_usd && "seats_total" in p);
+    plans.forEach(renderPlan);
+    const offers = plans.filter((p) => p.active).map((p) => planSchema(p, seats(p).soldOut));
+    if (offers.length) {
+      addStructuredData("lab", {
+        "@type": "Service",
+        name: "Frequency Lab",
+        serviceType: "Mentoría 1:1 de producción musical",
+        description: document.querySelector('meta[name="description"]').content,
+        url: "https://manupavez.com/clinicas.html",
+        provider: ARTIST,
+        offers,
+      });
+    }
   } catch (err) {
     console.error("[clinicas] Error cargando planes:", err);
   }

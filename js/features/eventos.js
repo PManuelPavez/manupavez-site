@@ -1,5 +1,6 @@
 import { $ } from "../core/dom.js";
 import { locale, siteUrl, t } from "../core/i18n.js";
+import { addStructuredData, eventSchema } from "../core/structuredData.js";
 
 /**
  * Fechas en vivo dinámicas.
@@ -144,6 +145,12 @@ export async function initEventos() {
     const proximos = lista.filter((ev) => !yaPaso(ev));
     // Pasados: los más recientes primero, máximo 3
     const pasados = lista.filter(yaPaso).sort((a, b) => aDateLocal(b.fecha) - aDateLocal(a.fecha)).slice(0, 3);
+
+    // Google puede mostrar estas fechas en los resultados
+    const conFecha = proximos.filter((ev) => ev.lugar && aDateLocal(ev.fecha));
+    if (conFecha.length) {
+      addStructuredData("eventos", { "@graph": conFecha.map((ev) => eventSchema(ev, aDateLocal(ev.fecha).toLocaleDateString("en-CA"))) });
+    }
 
     if (!proximos.length && !pasados.length) {
       cont.innerHTML = `<p class="muted">${t.noShows}</p>`;

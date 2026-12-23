@@ -44,5 +44,12 @@ Deno.serve(async (req) => {
     console.error("[lab-apply] insert", error.message);
     return json({ error: "save_failed" }, 500);
   }
+
+  // Plan completo ("AVISAME SI SE LIBERA"): además queda en la lista de espera (panel → Lista de espera)
+  const plan = clean(body.plan, 80);
+  if (plan) {
+    const { error: wErr } = await db.rpc("lab_waitlist_join", { p_email: email, p_name: name, p_plan: plan, p_message: cleanText(body.message) });
+    if (wErr) console.error("[lab-apply] waitlist", wErr.message);
+  }
   return json({ ok: true });
 });
