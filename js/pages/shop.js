@@ -18,6 +18,7 @@ const SECTIONS = [
   { key: "mixmaster", title: "Mix & Master", lead: "Tus tracks listos para sonar en plataformas y en el club. Elegí cuántos." },
   { key: "otros", title: "Otros servicios", lead: "" },
 ];
+const isMusic = (p) => p?.category === "musica";
 const QUICK_QTY = [1, 3, 5, 10];
 
 const root = $("[data-products]");
@@ -52,7 +53,8 @@ const chosenQty = new Map(); // cantidad elegida en cada tarjeta (slug → n)
 
 // Vuelta desde MercadoPago
 function showReturnBanner() {
-  const estado = new URLSearchParams(location.search).get("pago");
+  const params = new URLSearchParams(location.search);
+  const estado = params.get("pago");
   const text = {
     ok: "¡Listo! Recibimos tu pago. Te escribo en breve para coordinar. Si compraste la mentoría, tu acceso ya está activo.",
     pendiente: "Tu pago quedó pendiente. Apenas MercadoPago lo confirme te llega el aviso.",
@@ -62,7 +64,21 @@ function showReturnBanner() {
   banner.textContent = text;
   banner.dataset.tone = estado;
   banner.hidden = false;
+  if (estado !== "error") musicBanner(params.get("orden"));
   history.replaceState(null, "", location.pathname); // que no quede en el historial
+}
+
+// Si lo que compró es música, en vez de "te escribo para coordinar" va el link a su descarga
+async function musicBanner(order) {
+  if (!/^[0-9a-f-]{36}$/i.test(order || "")) return;
+  try {
+    const res = await fetch(`${window.MP_SUPABASE.url}/functions/v1/music-delivery`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open", order }),
+    });
+    const { state } = await res.json();
+    if (state !== "paid" && state !== "pending") return;
+    banner.innerHTML = `${state === "paid" ? "¡Listo! Tu música ya está." : "Tu pago se está confirmando."} <a href="descarga.html?orden=${esc(order)}">Ir a la descarga</a>. También te llega el link por mail.`;
+  } catch { /* queda el mensaje general */ }
 }
 
 // Referencia en pesos (solo informativa: el monto real lo fija el servidor al pedir)
@@ -139,8 +155,10 @@ function renderCard(p, featured) {
 }
 
 function render() {
+  // La música tiene su propia página (lowtide.html): acá solo se abre su compra
+  const services = products.filter((p) => !isMusic(p));
   const groups = SECTIONS
-    .map((s) => ({ ...s, items: products.filter((p) => (SECTIONS.some((x) => x.key === p.category) ? p.category : "otros") === s.key) }))
+    .map((s) => ({ ...s, items: services.filter((p) => (SECTIONS.some((x) => x.key === p.category) ? p.category : "otros") === s.key) }))
     .filter((s) => s.items.length);
   if (!groups.length) {
     root.innerHTML = `<p class="muted">Pronto vas a encontrar acá las sesiones disponibles.</p>`;
@@ -207,7 +225,7 @@ async function openCheckout(slug) {
   form.hidden = false;
   transferPanel.hidden = true;
   $("[data-checkout-name]").textContent = current.name;
-  $("[data-checkout-section]").textContent = SECTIONS.find((s) => s.key === current.category)?.title || "Tu compra";
+  $("[data-checkout-section]").textContent = isMusic(current) ? "Lowtide" : SECTIONS.find((s) => s.key === current.category)?.title || "Tu compra";
   $("[data-qty-field]").hidden = maxQty(current) <= 1;
   $(".shop-qty__label").textContent = current.unit === "track" ? "Cantidad de tracks" : "Cantidad";
   qtyInput.max = maxQty(current);
@@ -242,7 +260,7 @@ function showTransfer(body) {
   $("[data-t-bank-row]").hidden = !transferData.bank;
   $("[data-t-until]").textContent = until;
   $("[data-t-mail]").href = `mailto:manupavez22@gmail.com?subject=${encodeURIComponent(`Comprobante pedido ${body.code}`)}`;
-  $("[data-t-note]").textContent = "";
+  $("[data-t-note]").textContent = isMusic(current) ? "Cuando confirme tu transferencia te llega por mail el link de descarga." : "";
   form.hidden = true;
   transferPanel.hidden = false;
   transferPanel.focus();
@@ -285,6 +303,7 @@ form.addEventListener("input", (e) => {
 });
 // Al cerrar, la tarjeta refleja la cantidad que quedó en el checkout
 dlg.addEventListener("close", () => {
+  if (isMusic(current)) { location.href = `lowtide.html#${current.slug}`; return; } // vuelve a la tienda de música
   const card = current && root.querySelector(`.shop-card[data-slug="${CSS.escape(current.slug)}"]`);
   if (card && maxQty(current) > 1) setCardQty(card, chosenQty.get(current.slug) || 1);
 });

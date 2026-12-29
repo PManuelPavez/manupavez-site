@@ -129,3 +129,9 @@ enabled = true
 # Se llama a mano con una clave de servicio (se verifica adentro): manda ejemplos de los mails del Lab
 verify_jwt = false
 entrypoint = "./functions/lab-mail-sample/index.ts"
+
+[functions.music-delivery]
+enabled = true
+# Pública (la llave es el número de pedido) + cron con el secreto de Vault, verificado adentro
+verify_jwt = false
+entrypoint = "./functions/music-delivery/index.ts"

@@ -2,29 +2,26 @@
 //
 // Mixto:
 //  · Lo que se actualiza solo (todos los días, workflow sync-music):
-//      Spotify → seguidores (data/music.json)
 //      YouTube → suscriptores y vistas del canal (data/youtube.json)
 //  · Lo que Manu carga en el panel (admin.html → "Números de la home", tabla site_stats):
-//      año de inicio, Instagram, SoundCloud, reproducciones de Spotify y otras, oyentes, sellos
+//      año de inicio, seguidores de Instagram, SoundCloud y Spotify, reproducciones de Spotify y otras, oyentes, sellos
 //
 // Lo usa la home (counters.js) y el panel (para mostrar cómo queda cada total).
 import { siteUrl } from "../core/i18n.js";
 
 export async function loadStatsSources(supabase) {
-  const [row, music, youtube] = await Promise.all([
+  const [row, youtube] = await Promise.all([
     supabase
       ? supabase.from("site_stats").select("*").eq("id", 1).maybeSingle().then(({ data }) => data, () => null)
       : null,
-    fetchJson("data/music.json"),
     fetchJson("data/youtube.json"),
   ]);
-  return { row, auto: autoParts(music, youtube) };
+  return { row, auto: autoParts(youtube) };
 }
 
 // Lo automático, ya separado por plataforma
-export function autoParts(music, youtube) {
+export function autoParts(youtube) {
   return {
-    spotifyFollowers: Number(music?.artist?.followers) || 0,
     youtubeSubscribers: Number(youtube?.channel_subscribers) || 0,
     youtubeViews: Number(youtube?.channel_views) || 0,
   };
@@ -37,11 +34,11 @@ export function computeStats(row, auto, now = new Date()) {
   const n = (v) => Number(v) || 0;
   // Si falta un dato automático (ej. el bot todavía no lo leyó), no mostramos un total
   // más bajo de lo real: devolvemos null y queda el respaldo del HTML.
-  const hasFollowers = auto.spotifyFollowers > 0 && auto.youtubeSubscribers > 0;
+  const hasFollowers = auto.youtubeSubscribers > 0;
   return {
     years: row.start_year ? Math.max(0, now.getFullYear() - n(row.start_year)) : null,
     followers: hasFollowers
-      ? n(row.instagram_followers) + n(row.soundcloud_followers) + auto.spotifyFollowers + auto.youtubeSubscribers
+      ? n(row.instagram_followers) + n(row.soundcloud_followers) + n(row.spotify_followers) + auto.youtubeSubscribers
       : null,
     plays: auto.youtubeViews > 0 ? n(row.other_plays) + auto.youtubeViews : null,
     listeners: n(row.yearly_listeners) || null,

@@ -36,6 +36,7 @@
         <p class="dash-nav__group">Shop</p>
         <a href="#pedidos" data-view-link>Pedidos <span class="dash-count" data-nav-count="pedidos" hidden></span></a>
         <a href="#productos" data-view-link>Productos y servicios</a>
+        <a href="#musica" data-view-link>Música</a>
         <a href="#link-especial" data-view-link>Link de pago especial</a>
 
         <p class="dash-nav__group">Booking</p>
@@ -154,6 +155,46 @@
       </section>
 
       <!-- ── PRODUCTOS Y SERVICIOS ── -->
+      <section class="admin-block" id="musica" data-music-admin aria-labelledby="musica-title">
+        <header class="admin-block__head">
+          <h2 id="musica-title" class="admin-block__title">Música</h2>
+          <button type="button" class="mp-btn primary small" data-music-new>+ NUEVO TEMA</button>
+        </header>
+        <p class="admin-note">Temas de Lowtide a la venta. Quien paga recibe un mail con su link de descarga en unos 5 minutos. La página todavía no está en el menú ni en Google. <a href="lowtide.html" target="_blank" rel="noopener">Ver la página →</a></p>
+        <p class="admin-note">Para un EP: creá primero el EP con su tapa y después cada track, eligiendo ese EP. Los archivos van en los tracks: quien compra el EP recibe todos.</p>
+        <ul class="admin-products" data-music-list></ul>
+
+        <form class="admin-linkform" data-music-form hidden novalidate>
+          <input type="hidden" name="id" />
+          <label>Nombre del tema o EP <input name="name" type="text" minlength="2" maxlength="120" required autocomplete="off" /></label>
+          <label>Precio USD <input name="price" type="number" step="0.01" min="0.5" max="100000" required placeholder="2 el track, 6 el EP" /></label>
+          <label>Es parte de un EP
+            <select name="ep_id" data-music-eps><option value="">No: es un EP o un tema suelto</option></select></label>
+          <label>Número de track (opcional) <input name="track_no" type="number" min="1" max="40" /></label>
+          <label>Género (opcional) <input name="genre" type="text" maxlength="60" autocomplete="off" /></label>
+          <label>BPM (opcional) <input name="bpm" type="number" min="40" max="250" /></label>
+          <label>Tono (opcional) <input name="music_key" type="text" maxlength="20" placeholder="Ej: La menor" autocomplete="off" /></label>
+          <label>Fecha de salida (opcional) <input name="released_on" type="date" /></label>
+          <label class="admin-linkform__wide">Descripción (opcional) <input name="description" type="text" maxlength="600" autocomplete="off" /></label>
+          <label>Tapa cuadrada <input name="cover" type="file" accept="image/*" /></label>
+          <label>Fragmento en MP3, lo escucha cualquiera (hasta 6 MB) <input name="preview" type="file" accept=".mp3,audio/mpeg" /></label>
+          <label class="admin-linkform__wide">Archivos para quien compra: MP3, WAV, AIFF, FLAC o ZIP (hasta 50 MB cada uno) <input name="files" type="file" multiple accept=".mp3,.wav,.aif,.aiff,.flac,.zip" /></label>
+          <ul class="admin-linkform__wide admin-music-files" data-music-files></ul>
+          <label class="admin-switch admin-linkform__wide"><input name="owned" type="checkbox" /> Tengo los derechos para venderlo: no está firmado con otro sello</label>
+          <label class="admin-switch"><input name="active" type="checkbox" /> A la venta</label>
+          <button type="submit" class="mp-btn ok small" data-music-submit>GUARDAR TEMA</button>
+          <button type="button" class="mp-btn ghost small" data-music-cancel>CERRAR</button>
+        </form>
+
+        <h3 class="admin-h3">Entregas</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th scope="col">Comprador</th><th scope="col">Tema</th><th scope="col">Mail</th><th scope="col">Descargas</th><th scope="col">Acciones</th></tr></thead>
+            <tbody data-music-deliveries></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="admin-block" id="productos" aria-labelledby="productos-title">
         <header class="admin-block__head">
           <h2 id="productos-title" class="admin-block__title">Productos y servicios</h2>
@@ -234,11 +275,12 @@
       <header class="admin-block__head">
         <h2 id="numeros-title" class="admin-block__title">Números de la home</h2>
       </header>
-      <p class="admin-note">Spotify y YouTube se suman solos todos los días. Acá cargás lo que no se puede leer automático (una vez por mes alcanza).</p>
+      <p class="admin-note">YouTube se suma solo todos los días. El resto lo cargás acá (una vez por mes alcanza).</p>
       <form class="admin-linkform" data-stats-form novalidate>
         <label>Año en que empezaste a tocar <input name="start_year" type="number" min="2000" max="2100" required /></label>
         <label>Seguidores en Instagram <input name="instagram_followers" type="number" min="0" required /></label>
         <label>Seguidores en SoundCloud <input name="soundcloud_followers" type="number" min="0" required /></label>
+        <label>Seguidores en Spotify <input name="spotify_followers" type="number" min="0" required /></label>
         <label>Reproducciones en Spotify y otras (sin YouTube) <input name="other_plays" type="number" min="0" required /></label>
         <label>Oyentes anuales (Spotify Wrapped) <input name="yearly_listeners" type="number" min="0" required /></label>
         <label>Sellos internacionales <input name="intl_labels" type="number" min="0" required /></label>

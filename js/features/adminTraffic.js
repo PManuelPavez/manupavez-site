@@ -9,7 +9,7 @@ const num = (v) => n(v).toLocaleString("es-AR");
 const day = (d) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
 
 const PAGES = {
-  home: "Inicio", clinicas: "Frequency Lab", aplicar: "Aplicar al Lab", shop: "Shop", beat: "Frequency Beat", bio: "Sobre Manu",
+  home: "Inicio", clinicas: "Frequency Lab", aplicar: "Aplicar al Lab", shop: "Shop", beat: "Frequency Beat", patrones: "Guía de patrones", bio: "Sobre Manu",
   booking: "Booking", presskit: "Presskit", pergamino: "Entradas Pergamino",
   "home-en": "Inicio (inglés)", "bio-en": "Sobre Manu (inglés)", "booking-en": "Booking (inglés)", "presskit-en": "Presskit (inglés)",
 };
@@ -67,6 +67,11 @@ function render(t) {
         ["le dieron play", n(ev["beat-play"])],
         ["guardaron su groove", n(ev["beat-guardar"])],
         ["pasaron al Lab", n(ev["beat-al-lab"])],
+      ])}
+      ${steps("Guía de patrones", [
+        ["la vieron", n(pg.patrones)],
+        ["pasaron al Beat", n(ev["patrones-al-beat"])],
+        ["pasaron al Lab", n(ev["patrones-al-lab"])],
       ])}
     </div>
     <div class="tr-grid">

@@ -151,11 +151,22 @@ Cosas que actualizar vos mismo (sin llamarme):
 | **Nueva fecha en agenda** | Google Sheet de eventos (auto-sync) | Cuando cerrás una fecha |
 | **Nuevo release** | Supabase `home_releases` | Cuando sale un release |
 | **Nuevo video de set** | Sube a YouTube (auto-sync) | Después de cada gig grabado |
-| **Números de la home** (seguidores, reproducciones, oyentes) | Panel → "Números de la home". Spotify y YouTube se suman solos | Una vez por mes |
+| **Números de la home** (seguidores, reproducciones, oyentes) | Panel → "Números de la home". YouTube se suma solo; Spotify, Instagram y SoundCloud se cargan a mano | Una vez por mes |
 | **Nuevo shared stage** | `index.html` línea ~250 (agregar `<li class="stage-item">`) | Cuando tocás con alguien nuevo relevante |
 | **Nuevo support internacional** | `index.html` en `.creds-hero__chips` | Cuando algún grande te apoya |
 
 Todo lo demás — copy, layout, secciones — pedime cambios cuando quieras.
+
+### Vender música (panel → Música)
+
+La página es `lowtide.html`. Hoy está oculta: no figura en el menú ni en Google.
+
+1. Panel → **Música** → **+ NUEVO TEMA**. Para un EP: creá primero el EP (USD 6, con la tapa, oculto), después sus tracks (USD 2 cada uno, eligiendo ese EP) y al final poné el EP a la venta. Datos: nombre, precio, tapa, fragmento en MP3 y los archivos para quien compra (hasta 50 MB cada uno; si el WAV pesa más, FLAC).
+2. Marcá que tenés los derechos y **A la venta**. Un tema firmado con otro sello no se puede vender acá.
+3. Quien compra paga por el shop de siempre y recibe un mail con su link. Por transferencia, el mail sale cuando marcás el pedido como pagado.
+4. En **Entregas** ves si el mail salió y cuántas veces descargó (máximo 30). **REENVIAR LINK** vuelve a mandarlo y renueva las descargas.
+
+Si se devuelve un pago, el link deja de funcionar solo.
 
 ---
 

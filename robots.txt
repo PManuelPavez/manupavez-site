@@ -6,5 +6,6 @@ Disallow: /puerta.html
 Disallow: /ventas.html
 Disallow: /baja.html
 Disallow: /conteo.html
+Disallow: /descarga.html
 
 Sitemap: https://manupavez.com/sitemap.xml

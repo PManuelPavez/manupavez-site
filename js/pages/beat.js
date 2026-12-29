@@ -101,6 +101,10 @@ function initShared() {
   const beat = decodeBeat(location.hash);
   if (!beat || !genres.some((g) => g.id === beat.genre)) return;
   $("[data-shared]").hidden = false;
+  // Viene de la guía de patrones (patrones-de-bateria.html), no de otra persona
+  if (/[#&]de=guia\b/.test(location.hash)) {
+    $("[data-shared-title]").textContent = `Patrón de ${genres.find((g) => g.id === beat.genre).nombre.toLowerCase()}, listo para sonar`;
+  }
   $("[data-pick]").textContent = "O empezá uno propio";
   $("[data-shared-play]").addEventListener("click", async (e) => {
     await selectGenre(beat.genre, e.currentTarget);

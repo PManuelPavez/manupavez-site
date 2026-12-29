@@ -53,3 +53,12 @@ Dejá una línea en blanco entre párrafos. *cursiva* y **negrita** funcionan.
   (ej. `beat/textos/techno/hat.md`). Pisa al general solo en ese género.
 - `_bienvenida.md`: la frase de la pantalla de inicio.
 - Si un texto está vacío, la web simplemente no muestra nada para esa fila.
+
+## 5. Guía pública de patrones — `patrones-de-bateria.html`
+
+Se arma con los patrones y textos de esta carpeta. Si cambiás alguno, corré esto antes del commit
+(no la edites a mano, se pisa):
+
+```
+python3 scripts/patrones.py
+```

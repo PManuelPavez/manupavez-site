@@ -123,7 +123,9 @@ body {
   text-transform: uppercase;
 }
 .beat-genre__bpm { font-size: 0.72rem; color: var(--color-text-muted); letter-spacing: 0.12em; }
-.beat-sound-note { margin-top: 22px; font-size: 0.78rem; }
+.beat-guide { margin-top: 22px; }
+.beat-guide a { display: inline-block; padding: 10px 0; color: var(--color-text); text-underline-offset: 4px; }
+.beat-sound-note { margin-top: 12px; font-size: 0.78rem; }
 
 /* ── Secuenciador ─────────────────────────────────── */
 .beat-seq { display: flex; flex-direction: column; gap: 16px; }

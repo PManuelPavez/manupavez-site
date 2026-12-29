@@ -15,6 +15,7 @@ import { initFanMail, setFanMailList } from "../features/fanMail.js";
 import { loadTraffic, fetchTraffic, trendText } from "../features/adminTraffic.js";
 import { initBookings, loadBookings } from "../features/adminBooking.js";
 import { initWaitlist, loadWaitlist } from "../features/adminWaitlist.js";
+import { initMusic, loadMusic } from "../features/adminMusic.js";
 import { skipThisDevice } from "../core/analytics.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -368,7 +369,7 @@ let orders = [];
 const METHOD_LABEL = { mercadopago: "MercadoPago", transferencia: "Transferencia", efectivo: "Efectivo", otro: "Otro medio" };
 // Link directo a cada producto (para landings): abre el shop con el checkout listo
 const SHOP_LINK = "https://manupavez.com/shop.html?comprar=";
-const CATEGORY_LABEL = { mentorias: "Mentorías", clinicas: "Clínicas", mixmaster: "Mix & Master", otros: "Otros" };
+const CATEGORY_LABEL = { mentorias: "Mentorías", clinicas: "Clínicas", mixmaster: "Mix & Master", musica: "Música", otros: "Otros" };
 
 // Fila simple: nombre + ojo (visible en el shop) + lápiz (editar). El resto vive en el editor.
 function renderProduct(p) {
@@ -430,7 +431,8 @@ async function loadShop() {
   products = prods;
   orders = ords;
   closeProductEditor();
-  productsEl.innerHTML = prods.length ? prods.map(renderProduct).join("") : `<li class="admin-product">Todavía no hay productos.</li>`;
+  const services = prods.filter((p) => p.category !== "musica"); // los temas se editan en la sección Música
+  productsEl.innerHTML = services.length ? services.map(renderProduct).join("") : `<li class="admin-product">Todavía no hay productos.</li>`;
   ordersEl.innerHTML = orders.length
     ? orders.map(renderOrder).join("")
     : `<tr><td colspan="7">Todavía no hay pedidos.</td></tr>`;
@@ -858,9 +860,9 @@ async function loadOverview() {
   $("[data-ov-cards]").innerHTML = cards.join("");
 }
 
-// ── Números de la home (site_stats + Spotify/YouTube automáticos) ──
+// ── Números de la home (site_stats + YouTube automático) ──
 const statsForm = $("[data-stats-form]");
-const STAT_FIELDS = ["start_year", "instagram_followers", "soundcloud_followers", "other_plays", "yearly_listeners", "intl_labels"];
+const STAT_FIELDS = ["start_year", "instagram_followers", "soundcloud_followers", "spotify_followers", "other_plays", "yearly_listeners", "intl_labels"];
 let statsAuto = null;
 const num = (n) => (n == null ? "—" : Math.round(n).toLocaleString("es-AR"));
 
@@ -879,7 +881,7 @@ function renderStatsPreview() {
   $("[data-stats-preview]").innerHTML = `
     <p><strong>Así se ve en la home:</strong></p>
     <p>${num(s.years)}+ años en cabina</p>
-    <p>${num(s.followers)}+ seguidores <span class="admin-note">= Instagram + SoundCloud + ${esc(auto(a.spotifyFollowers, "Spotify"))} + ${esc(auto(a.youtubeSubscribers, "YouTube"))}</span></p>
+    <p>${num(s.followers)}+ seguidores <span class="admin-note">= Instagram + SoundCloud + Spotify + ${esc(auto(a.youtubeSubscribers, "YouTube"))}</span></p>
     <p>${num(s.plays)}+ reproducciones <span class="admin-note">= Spotify y otras + ${esc(auto(a.youtubeViews, "vistas de YouTube"))}</span></p>
     <p>${num(s.listeners)}+ oyentes anuales · ${num(s.labels)}+ sellos internacionales</p>`;
 }
@@ -1099,6 +1101,7 @@ function setNavCount(key, n, what = "pendientes") {
 
 initBookings({ say, setCount: setNavCount });
 initWaitlist({ say, setCount: setNavCount });
+initMusic({ say, reloadShop: loadShop });
 
 async function boot() {
   if (!hasSupabase() || !supabase) { say("Supabase no configurado.", true); return; }
@@ -1127,6 +1130,7 @@ async function boot() {
     loadFans().catch((e) => console.error("[admin] fans", e)),
     loadBookings().catch((e) => console.error("[admin] pedidos de fecha", e)),
     loadWaitlist().catch((e) => console.error("[admin] lista de espera", e)),
+    loadMusic().catch((e) => console.error("[admin] música", e)),
     loadTraffic(),
   ]);
 }

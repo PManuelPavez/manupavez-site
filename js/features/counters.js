@@ -1,7 +1,7 @@
 import { locale } from "../core/i18n.js";
 
 // Counters animados on-scroll. Los que tienen data-stat (años, seguidores, reproducciones,
-// oyentes, sellos) se calculan con js/data/siteStats.js: panel admin + Spotify/YouTube.
+// oyentes, sellos) se calculan con js/data/siteStats.js: panel admin + YouTube.
 // data-count-to del HTML queda como respaldo si algo no carga.
 export function initCounters() {
   const nodes = Array.from(document.querySelectorAll("[data-counter]"));

@@ -10,6 +10,8 @@ const CLICKS = [
   ['a[href*="wa.me/"]', "whatsapp"],
   ['[data-sb="presskit-download"]', "presskit-descarga"],
   ['[data-page="beat"] a[href*="aplicar.html"]', "beat-al-lab"],
+  ['[data-page="patrones"] a[href*="frequency-beat.html"]', "patrones-al-beat"],
+  ['[data-page="patrones"] a[href*="clinicas.html"]', "patrones-al-lab"],
   ['a[href*="open.spotify.com"]', "spotify"],
   ['a[href*="youtube.com"], a[href*="youtu.be"]', "youtube"],
   ['a[href*="soundcloud.com"]', "soundcloud"],
@@ -38,7 +40,7 @@ const match = (s) => SOURCES.find(([, re]) => re.test(s))?.[0] || "otros";
 
 function pageName() {
   const file = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
-  const name = { index: "home", "frequency-beat": "beat" }[file] || file;
+  const name = { index: "home", "frequency-beat": "beat", "patrones-de-bateria": "patrones" }[file] || file;
   return /\/en\//.test(location.pathname) ? `${name}-en` : name;
 }
 

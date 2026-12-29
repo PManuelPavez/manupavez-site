@@ -946,3 +946,13 @@ body[data-page="admin"] { background: var(--s-ink, #0a0a0a); }
   color: var(--color-text);
   font: inherit;
 }
+
+/* Música: archivos que recibe quien compra */
+.admin-music-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.admin-music-files:empty { display: none; }
+.admin-music-files li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.88rem; overflow-wrap: anywhere; }
+.admin-music-files small { color: var(--color-text-muted); }
+.admin-linkform[data-music-form] { margin-top: 16px; }
+.admin-linkform[data-music-form][hidden] { display: none; }
+.admin-linkform[data-music-form] label:not(.admin-switch) { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.admin-linkform input[type="file"] { width: 100%; min-width: 0; box-sizing: border-box; }
