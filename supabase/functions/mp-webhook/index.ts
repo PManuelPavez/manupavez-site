@@ -94,17 +94,29 @@ Deno.serve(async (req) => {
     order_id: orderId,
     payload: { id: pay.id, status: pay.status, status_detail: pay.status_detail, amount: pay.transaction_amount, currency: pay.currency_id },
   });
-  if (dupErr) return ok({ duplicate: true });
+  if (dupErr?.code === "23503") return ok({ ignored: "order_not_found" }); // el pedido no existe: reintentar no sirve
+  const repeated = dupErr?.code === "23505";
+  if (dupErr && !repeated) return ok({ error: "event_failed" }, 500); // falló la base: MP reintenta
+  // Si algo falla más abajo se borra el evento, para que el reintento de MP lo procese
+  const retry = async (error: string) => {
+    await db.from("payment_events").delete().eq("id", eventId);
+    return ok({ error }, 500);
+  };
 
-  const { data: order } = await db.from("orders").select("*").eq("id", orderId).maybeSingle();
+  const { data: order, error: oErr } = await db.from("orders").select("*").eq("id", orderId).maybeSingle();
+  if (oErr) return retry("order_unavailable");
   if (!order) return ok({ ignored: "order_not_found" });
+  // Aviso repetido: solo se sigue si el pago está aprobado y el pedido quedó sin marcar (la vez
+  // anterior se cortó a mitad de camino). fulfill_paid_order no activa dos veces.
+  if (repeated && !(pay.status === "approved" && ["pending", "expired"].includes(order.status))) return ok({ duplicate: true });
 
   if (pay.status !== "approved") {
     if (pay.status === "rejected" && order.status === "pending") {
       // Se deja "pending": el comprador puede reintentar con otro medio en el mismo link
     }
     if (pay.status === "refunded" || pay.status === "charged_back") {
-      await db.from("orders").update({ status: "refunded" }).eq("id", order.id);
+      const { error: rErr } = await db.from("orders").update({ status: "refunded" }).eq("id", order.id);
+      if (rErr) return retry("refund_failed");
       await notifyAdmin(`Frequency Lab — Pago devuelto: ${order.product_name}`,
         `<p>El pago de <strong>${esc(order.buyer_name)}</strong> (${esc(order.buyer_email)}) por <strong>${esc(order.product_name)}</strong> fue devuelto o desconocido (${esc(pay.status)}).</p><p>Revisá si corresponde revocar el acceso.</p>`);
     }
@@ -122,11 +134,7 @@ Deno.serve(async (req) => {
   }
 
   const { data: result, error: fErr } = await db.rpc("fulfill_paid_order", { p_order_id: order.id, p_payment_id: String(pay.id) });
-  if (fErr) {
-    // Se borra el evento para que el reintento de MP lo procese
-    await db.from("payment_events").delete().eq("id", eventId);
-    return ok({ error: "fulfill_failed" }, 500);
-  }
+  if (fErr) return retry("fulfill_failed");
   if (result?.result === "already_paid") {
     // Ya estaba pagada a mano (transferencia/efectivo) y además entró por MercadoPago:
     // el acceso NO se extiende dos veces (fulfill_paid_order corta antes), pero hay que devolver uno.

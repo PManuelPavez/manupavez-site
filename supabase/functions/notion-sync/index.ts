@@ -24,6 +24,8 @@ const SESSION_RE = /SESI[OÓ]N\s*(\d+)/i;
 const TIME_BUDGET_MS = 110_000;   // el runtime corta a ~150s: dejamos margen
 const MIN_GAP_MS = 350;           // Notion permite ~3 req/s
 const MAX_NOTES = 20_000;
+const FULL_READ_MS = 24 * 3600_000; // aunque nada cambie, cada alumno se relee entero una vez por día
+const EDIT_MARGIN_MS = 2 * 60_000;  // Notion redondea la hora de edición al minuto
 
 const ALLOWED_ORIGINS = new Set([
   "https://manupavez.com",
@@ -108,7 +110,10 @@ function notionClient(token: string) {
     return hit?.id ?? null;
   }
 
-  return { children, findPanel, calls: () => calls };
+  // Última edición de la página, contando lo que se cambia adentro de sus desplegables
+  const editedAt = async (id: string) => Date.parse((await call(`/pages/${id}`)).last_edited_time);
+
+  return { children, findPanel, editedAt, calls: () => calls };
 }
 
 // ───────────────────────── Parsing ─────────────────────────
@@ -632,7 +637,8 @@ Deno.serve(async (req) => {
 
   const { data: run } = await db.from("sync_runs").insert({ trigger }).select("id").single();
   const started = Date.now();
-  const stats = { students: 0, sessions_seen: 0, sessions_updated: 0, notion_calls: 0, partial: false };
+  const stats = { students: 0, sessions_seen: 0, sessions_updated: 0, notion_calls: 0, unchanged: 0, partial: false };
+  const failures: string[] = [];
   const notion = notionClient(token);
   const titleBudget = { left: 12 }; // títulos de links nuevos a buscar por corrida
 
@@ -642,86 +648,117 @@ Deno.serve(async (req) => {
 
     const studentPages = (await notion.children(panelId)).filter((b) => b.type === "child_page");
 
+    // Primero los que hace más que no se leen: si el tiempo no alcanza, los que quedaron van primeros la próxima
+    const { data: marks, error: kErr } = await db.from("students").select("notion_page_id, notion_full_sync_at").not("notion_page_id", "is", null);
+    if (kErr) throw kErr;
+    const lastFull = new Map<string, number>((marks || []).map((m) => [m.notion_page_id, m.notion_full_sync_at ? Date.parse(m.notion_full_sync_at) : 0]));
+    studentPages.sort((x, y) => (lastFull.get(x.id) || 0) - (lastFull.get(y.id) || 0));
+
     for (const page of studentPages) {
       if (Date.now() - started > TIME_BUDGET_MS) { stats.partial = true; break; }
+      // Si un alumno falla, los demás se sincronizan igual
+      try {
+        const readFrom = Date.now();
 
-      const name = page.child_page?.title?.trim() || "Sin nombre";
-      const { data: student, error: sErr } = await db
-        .from("students")
-        .upsert({ notion_page_id: page.id, full_name: name }, { onConflict: "notion_page_id" })
-        .select("id")
-        .single();
-      if (sErr) throw sErr;
-      stats.students++;
+        const name = page.child_page?.title?.trim() || "Sin nombre";
+        const { data: student, error: sErr } = await db
+          .from("students")
+          .upsert({ notion_page_id: page.id, full_name: name }, { onConflict: "notion_page_id" })
+          .select("id")
+          .single();
+        if (sErr) throw sErr;
+        stats.students++;
 
-      const { data: existing } = await db
-        .from("sessions").select("notion_page_id, notion_last_edited").eq("student_id", student.id);
-      const known = new Map((existing || []).map((s) => [s.notion_page_id, s.notion_last_edited]));
-
-      const { sessions, rows } = await parseStudentPage(notion, page.id);
-      await resolveLinkLabels(db, rows, titleBudget);
-      const { error: dErr } = await db.from("student_dashboards").upsert(
-        { student_id: student.id, content: { rows }, notion_synced_at: new Date().toISOString() },
-        { onConflict: "student_id" },
-      );
-      if (dErr) throw dErr;
-      // Historial: foto si cambió + registro de misiones (lo nuevo, lo cumplido, lo borrado)
-      await saveHistory(db, student.id, rows);
-
-      let completed = true;
-
-      for (const s of sessions) {
-        if (Date.now() - started > TIME_BUDGET_MS) { stats.partial = true; completed = false; break; }
-        stats.sessions_seen++;
-
-        const edited = s.block.last_edited_time as string;
-        const prev = known.get(s.block.id);
-        // Las subpáginas traen su última edición; los toggles no, así que se re-leen siempre
-        const unchanged = s.block.type === "child_page" && prev && new Date(prev).getTime() === new Date(edited).getTime();
-        if (unchanged && !force) {
-          await db.from("sessions").update({ in_notion: true }).eq("notion_page_id", s.block.id);
-          continue;
+        // Nada cambió en Notion ni en las tareas que marcó en la web: no hace falta releer todo
+        const last = lastFull.get(page.id) || 0;
+        if (!force && last && readFrom - last < FULL_READ_MS && (await notion.editedAt(page.id)) < last - EDIT_MARGIN_MS) {
+          const { count, error: cErr } = await db.from("student_task_checks").select("task_key", { count: "exact", head: true })
+            .eq("student_id", student.id).gt("updated_at", new Date(last).toISOString());
+          if (!cErr && count === 0) {
+            await db.from("student_dashboards").update({ notion_synced_at: new Date().toISOString() }).eq("student_id", student.id);
+            stats.unchanged++;
+            continue;
+          }
         }
 
-        const parsed: Parsed = { notes: [], tasks: [], links: [], date: null, inNextSteps: false, sectionDepth: 0, fathomAt: null };
-        await parseContent(notion, s.block.id, parsed);
+        const { data: existing } = await db
+          .from("sessions").select("notion_page_id, notion_last_edited").eq("student_id", student.id);
+        const known = new Map((existing || []).map((s) => [s.notion_page_id, s.notion_last_edited]));
 
-        // El resumen nunca se pisa con vacío: si en Notion se borró el contenido (o el
-        // bookmark), se conserva lo que ya estaba guardado. Solo se envía lo que tiene datos.
-        const notes = parsed.notes.join("\n").trim().slice(0, MAX_NOTES);
-        const tasks = dropMentorTasks(parsed.tasks).slice(0, 100);
-        const links = parsed.links.slice(0, 50);
-        const row: Record<string, unknown> = {
-          student_id: student.id,
-          notion_page_id: s.block.id,
-          number: s.number,
-          title: s.title.slice(0, 300),
-          // El orden lo da el número del título; la fecha sirve para el seguimiento
-          // (días sin clase). Prioridad: cuándo se cargó el link de Fathom → fecha escrita
-          // en el contenido o el título → cuándo se creó la sesión en Notion.
-          // Si Manu carga una fecha manual (session_date_manual), esa gana en todos lados.
-          session_date: argDate(parsed.fathomAt) || parsed.date || parseDmy(s.title) || argDate(s.block.created_time),
-          notion_last_edited: edited,
-          in_notion: true,
-          synced_at: new Date().toISOString(),
-        };
-        if (notes) row.notes = notes;
-        if (tasks.length) row.tasks = tasks;
-        if (links.length) row.links = links;
+        const { sessions, rows } = await parseStudentPage(notion, page.id);
+        await resolveLinkLabels(db, rows, titleBudget);
+        const { error: dErr } = await db.from("student_dashboards").upsert(
+          { student_id: student.id, content: { rows }, notion_synced_at: new Date().toISOString() },
+          { onConflict: "student_id" },
+        );
+        if (dErr) throw dErr;
+        // Historial: foto si cambió + registro de misiones (lo nuevo, lo cumplido, lo borrado)
+        await saveHistory(db, student.id, rows);
 
-        const { error } = await db.from("sessions").upsert(row, { onConflict: "notion_page_id" });
-        if (error) throw error;
-        stats.sessions_updated++;
-      }
+        let completed = true;
 
-      // Si recorrimos al alumno completo, lo que ya no está en Notion se oculta (no se borra)
-      if (completed) {
-        const current = sessions.map((s) => s.block.id);
-        let q = db.from("sessions").update({ in_notion: false }).eq("student_id", student.id).eq("in_notion", true);
-        if (current.length) q = q.not("notion_page_id", "in", `(${current.map((id) => `"${id}"`).join(",")})`);
-        await q;
+        for (const s of sessions) {
+          if (Date.now() - started > TIME_BUDGET_MS) { stats.partial = true; completed = false; break; }
+          stats.sessions_seen++;
+
+          const edited = s.block.last_edited_time as string;
+          const prev = known.get(s.block.id);
+          // Las subpáginas traen su última edición; los toggles no, así que se re-leen siempre
+          const unchanged = s.block.type === "child_page" && prev && new Date(prev).getTime() === new Date(edited).getTime();
+          if (unchanged && !force) {
+            await db.from("sessions").update({ in_notion: true }).eq("notion_page_id", s.block.id);
+            continue;
+          }
+
+          const parsed: Parsed = { notes: [], tasks: [], links: [], date: null, inNextSteps: false, sectionDepth: 0, fathomAt: null };
+          await parseContent(notion, s.block.id, parsed);
+
+          // El resumen nunca se pisa con vacío: si en Notion se borró el contenido (o el
+          // bookmark), se conserva lo que ya estaba guardado. Solo se envía lo que tiene datos.
+          const notes = parsed.notes.join("\n").trim().slice(0, MAX_NOTES);
+          const tasks = dropMentorTasks(parsed.tasks).slice(0, 100);
+          const links = parsed.links.slice(0, 50);
+          const row: Record<string, unknown> = {
+            student_id: student.id,
+            notion_page_id: s.block.id,
+            number: s.number,
+            title: s.title.slice(0, 300),
+            // El orden lo da el número del título; la fecha sirve para el seguimiento
+            // (días sin clase). Prioridad: cuándo se cargó el link de Fathom → fecha escrita
+            // en el contenido o el título → cuándo se creó la sesión en Notion.
+            // Si Manu carga una fecha manual (session_date_manual), esa gana en todos lados.
+            session_date: argDate(parsed.fathomAt) || parsed.date || parseDmy(s.title) || argDate(s.block.created_time),
+            notion_last_edited: edited,
+            in_notion: true,
+            synced_at: new Date().toISOString(),
+          };
+          if (notes) row.notes = notes;
+          if (tasks.length) row.tasks = tasks;
+          if (links.length) row.links = links;
+
+          const { error } = await db.from("sessions").upsert(row, { onConflict: "notion_page_id" });
+          if (error) throw error;
+          stats.sessions_updated++;
+        }
+
+        // Si recorrimos al alumno completo, lo que ya no está en Notion se oculta (no se borra)
+        if (completed) {
+          const current = sessions.map((s) => s.block.id);
+          let q = db.from("sessions").update({ in_notion: false }).eq("student_id", student.id).eq("in_notion", true);
+          if (current.length) q = q.not("notion_page_id", "in", `(${current.map((id) => `"${id}"`).join(",")})`);
+          const { error: qErr } = await q;
+          if (qErr) throw qErr;
+          // Las sesiones en subpágina tienen su propia fecha de edición: a ese alumno se lo lee siempre
+          const skippable = sessions.every((s) => s.block.type !== "child_page");
+          const { error: mErr } = await db.from("students")
+            .update({ notion_full_sync_at: skippable ? new Date(readFrom).toISOString() : null }).eq("id", student.id);
+          if (mErr) throw mErr;
+        }
+      } catch (err) {
+        failures.push(`${page.id}: ${(err as Error).message || String(err)}`);
       }
     }
+    if (failures.length) throw new Error(failures.join(" | "));
 
     stats.notion_calls = notion.calls();
     await db.from("sync_runs").update({ finished_at: new Date().toISOString(), ok: true, stats }).eq("id", run!.id);
