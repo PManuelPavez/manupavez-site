@@ -9,6 +9,8 @@ import { addStructuredData, eventSchema } from "../core/structuredData.js";
  *
  * Estructura esperada de cada evento:
  *   { "fecha": "...", "lugar": "...", "ciudad": "...", "tickets": "..." | null, "flyer": "..." (opcional) }
+ * Opcionales: "warmup_horas": 3 (se lee "Warm up, 3 horas"); "horario", "sigue" y "direccion" solo los usa
+ * el mail a fans (dateMail.js).
  * "tickets" y "flyer" pueden ser rutas del sitio (ej. "pergamino.html") o URLs completas.
  */
 
@@ -61,6 +63,7 @@ function plantillaEvento(ev, pasado = false) {
   const fecha = formatearFecha(ev.fecha);
   const lugar = esc(ev.lugar);
   const ciudad = esc(ev.ciudad);
+  const horas = Number(ev.warmup_horas) || 0;
   const tickets = !pasado && ev.tickets ? String(ev.tickets) : "";
   const cta = pasado
     ? `<span class="muted show-soon">${t.pastShow}</span>`
@@ -78,7 +81,7 @@ function plantillaEvento(ev, pasado = false) {
     <article class="show-row${flyer ? " show-row--flyer" : ""}${pasado ? " show-row--past" : ""}">
       ${flyer}
       <span class="show-date">${fecha}</span>
-      <span class="show-venue">${lugar}${ciudad ? ` · ${ciudad}` : ""}</span>
+      <span class="show-venue">${lugar}${ciudad ? ` · ${ciudad}` : ""}${horas ? `<small class="show-set">${esc(t.warmup(horas))}</small>` : ""}</span>
       ${cta}
     </article>`;
 }

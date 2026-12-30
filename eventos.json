@@ -4,7 +4,11 @@
     "lugar": "B2B Club",
     "ciudad": "Rojas, Buenos Aires",
     "tickets": "https://www.clubbertickets.com/events/albano-bastonero-manu-pavez-b2b-club-130?ref=sQjJbigmVZUl",
-    "flyer": "img/eventos/rojas-2ene-1600.webp"
+    "flyer": "img/eventos/rojas-2ene-1600.webp",
+    "warmup_horas": 3,
+    "horario": "22:00-01:00",
+    "sigue": "Albano Bastonero",
+    "direccion": "Avenida Las Heras 686"
   },
   {
     "fecha": "2026-11-14",

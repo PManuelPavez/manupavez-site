@@ -1,6 +1,7 @@
 // fanMail.js — Panel → Fans → "Escribirles": redactar, ver, probar y mandar un mail a la lista.
 // El envío real lo hace la Edge Function fans-broadcast (valida admin y no repite a nadie).
 import { supabase } from "../data/supabaseClient.js";
+import { nextDateMail } from "./dateMail.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -109,6 +110,27 @@ export function initFanMail(opts) {
   reload = opts.reload;
   form.addEventListener("input", paint);
   form.addEventListener("submit", (e) => e.preventDefault());
+
+  // Completa el formulario con la próxima fecha (en el idioma elegido). No manda nada.
+  $("[data-fanmail-next]").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const res = await fetch("eventos.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const mail = nextDateMail(await res.json(), form.elements.lang.value);
+      if (!mail) return say("No hay ninguna fecha próxima cargada.", true);
+      const now = read(form);
+      if ((now.subject || now.body) && !confirm("¿Reemplazar lo que ya escribiste?")) return;
+      for (const [name, value] of Object.entries(mail)) form.elements[name].value = value;
+      paint();
+      say("Mail armado. Revisalo y mandate una prueba.");
+    } catch {
+      say("No se pudieron leer las fechas. Probá de nuevo.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $("[data-fanmail-test]").addEventListener("click", async (e) => {
     const m = read(form);
