@@ -1,0 +1,66 @@
+/* Reproductor fijo al pie (js/features/player.js) */
+.mp-dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 14; /* debajo de la barra y del menú del celular */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  background: var(--c-ink);
+  border-top: 1px solid var(--c-ink-3);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.45s var(--mp-ease-out), visibility 0s 0.45s;
+}
+.mp-dock.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+
+.mp-dock__frame { position: relative; flex: 1 1 auto; min-width: 0; max-width: 640px; height: 80px; }
+.mp-dock__frame iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
+.mp-dock__note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 0.86rem; color: var(--mp-muted); }
+.mp-dock__note a { color: var(--c-lime); }
+
+.mp-dock__btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mp-dock__btn:hover { background: var(--c-ink-3); }
+.mp-dock__btn:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+
+body.has-player { padding-bottom: 101px; }
+body.has-player .scroll-top { bottom: 118px; }
+
+/* Set en video dentro de la página */
+.live-sets__watch { margin: 0 18px 12px 0; }
+.live-sets__video + .live-sets__watch { display: none; } /* ya se está viendo */
+.live-sets__video { aspect-ratio: 16 / 9; margin-bottom: 14px; background: #000; }
+.live-sets__video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* En el celular Spotify necesita todo el ancho: el siguiente se elige tocando otra tapa */
+@media (max-width: 720px) {
+  .mp-dock { padding-inline: 6px; }
+  .mp-dock [data-dock-prev],
+  .mp-dock [data-dock-next] { display: none; }
+  .mp-dock [data-dock-close] {
+    position: absolute;
+    right: 6px;
+    bottom: 100%;
+    border: 1px solid var(--c-ink-3);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--c-ink);
+  }
+  body.has-player .scroll-top { bottom: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-dock { transition: none; }
+}

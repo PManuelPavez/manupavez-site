@@ -1,5 +1,5 @@
 import { sendLead } from "../data/leadMailer.js";
-import { lang, t } from "../core/i18n.js";
+import { lang, locale, t } from "../core/i18n.js";
 import { track } from "../core/analytics.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,10 +14,40 @@ const TYPE_LABELS = {
   otro: "Otro",
 };
 
+const longDay = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+};
+
+// Mensaje del pedido. En booking.html la fecha y el lugar son campos aparte: van al principio.
+function fullMessage(form) {
+  const val = (name) => (form.elements[name]?.value || "").trim();
+  const head = [
+    val("date") && `${t.form.dateLabel}: ${longDay(val("date"))}`,
+    val("place") && `${t.form.placeLabel}: ${val("place")}`,
+  ].filter(Boolean).join("\n");
+  return [head, val("message")].filter(Boolean).join("\n\n");
+}
+
+// Mismo pedido por WhatsApp, con lo que ya haya escrito
+function bindWhatsApp(form) {
+  const link = form.querySelector("[data-wa-request]");
+  if (!link) return;
+  const base = link.href.split("?")[0];
+  const update = () => {
+    const name = form.elements["name"].value.trim();
+    link.href = `${base}?text=${encodeURIComponent([t.form.waHello(name), fullMessage(form)].filter(Boolean).join("\n\n"))}`;
+  };
+  form.addEventListener("input", update);
+  update();
+}
+
 export function initContactForm() {
   const form = document.getElementById("contact-form");
   if (!form || form.dataset.bound === "1") return;
   form.dataset.bound = "1";
+
+  bindWhatsApp(form);
 
   const note = form.querySelector("#form-note");
   const submitBtn = form.querySelector('button[type="submit"]');
@@ -61,7 +91,8 @@ export function initContactForm() {
     if (!email) fail(els.email, t.form.email);
     else if (!EMAIL_RE.test(email)) fail(els.email, t.form.emailInvalid);
     if (!type) fail(els.type, t.form.type);
-    if (!message) fail(els.message, t.form.message);
+    if (els.place?.required && !els.place.value.trim()) fail(els.place, t.form.place);
+    if (els.message.required && !message) fail(els.message, t.form.message);
 
     return firstInvalid;
   }
@@ -75,13 +106,14 @@ export function initContactForm() {
       email: form.elements["email"],
       type: form.elements["type"],
       message: form.elements["message"],
+      place: form.elements["place"], // solo en booking.html
     };
 
     const data = {
       name: (els.name?.value || "").trim(),
       email: (els.email?.value || "").trim(),
       type: (els.type?.value || "").trim(),
-      message: (els.message?.value || "").trim(),
+      message: fullMessage(form),
     };
 
     const firstInvalid = validate(data, els);
@@ -147,12 +179,10 @@ export function initContactForm() {
 function saveBookingLead(data, form) {
   const url = window.MP_SUPABASE?.url;
   if (!url) return;
-  // La fecha del calendario vale solo si sigue escrita en el mensaje
-  const { eventDate, eventPhrase } = form.dataset;
   fetch(`${url}/functions/v1/booking-lead`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...data, lang, event_date: eventDate && data.message.includes(eventPhrase) ? eventDate : null }),
+    body: JSON.stringify({ ...data, lang, event_date: form.elements["date"]?.value || null }),
     keepalive: true,
   }).catch(() => {});
 }

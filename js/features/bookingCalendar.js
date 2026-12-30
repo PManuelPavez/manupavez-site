@@ -1,13 +1,14 @@
 // Calendario de fechas libres (booking.html). Los días ocupados los carga Manu en la tabla
 // booking_busy de Supabase; la web solo ve las fechas (RPC public_busy_days, sin notas).
 // Si no se puede leer, el calendario no se muestra (mejor nada que mostrar todo libre por error).
-// Tocar un día libre abre el formulario con la fecha ya escrita en el mensaje.
-import { lang } from "../core/i18n.js";
+// Las fechas de eventos.json también cuentan como ocupadas, aunque no estén cargadas en el panel.
+// Tocar un día libre completa la fecha del pedido, y al revés: escribir la fecha la marca acá.
+import { lang, siteUrl } from "../core/i18n.js";
 
-const MONTHS_AHEAD = 3;
+const MONTHS_AHEAD = 6;
 const T = {
-  es: { pick: (d) => `Fecha que me interesa: ${d}. `, prev: "Mes anterior", next: "Mes siguiente", busy: "ocupada", free: "libre" },
-  en: { pick: (d) => `Date I'm interested in: ${d}. `, prev: "Previous month", next: "Next month", busy: "booked", free: "available" },
+  es: { taken: "Ese día lo tengo ocupado. Si la fecha es flexible, contame en el mensaje.", prev: "Mes anterior", next: "Mes siguiente", busy: "ocupada", free: "libre" },
+  en: { taken: "I'm already booked that day. If your date is flexible, tell me in the message.", prev: "Previous month", next: "Next month", busy: "booked", free: "available" },
 }[lang];
 const LOCALE = lang === "en" ? "en-US" : "es-AR";
 
@@ -24,6 +25,16 @@ async function fetchBusy(from, to) {
   if (!res.ok) throw new Error(String(res.status));
   const rows = await res.json();
   return new Set(rows.map((r) => (typeof r === "string" ? r : r.public_busy_days)));
+}
+
+// Shows ya anunciados. Si falla no importa: queda lo cargado en el panel.
+async function fetchShows() {
+  try {
+    const rows = await (await fetch(siteUrl("eventos.json"), { cache: "no-cache" })).json();
+    return rows.map((r) => r.fecha).filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f));
+  } catch {
+    return [];
+  }
 }
 
 export async function initBookingCalendar() {
@@ -43,7 +54,8 @@ export async function initBookingCalendar() {
 
   let busy;
   try {
-    busy = await fetchBusy(today, last);
+    const [days, shows] = await Promise.all([fetchBusy(today, last), fetchShows()]);
+    busy = new Set([...days, ...shows]);
   } catch (e) {
     console.warn("[calendario] sin datos de fechas:", e.message);
     return;
@@ -51,7 +63,10 @@ export async function initBookingCalendar() {
 
   const weekdays = Array.from({ length: 7 }, (_, i) =>
     new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday: "narrow" })); // 1/1/2024 fue lunes
-  let offset = 0;
+  // Si al mes le queda menos de una semana, arranca en el siguiente
+  const daysLeft = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate();
+  let offset = daysLeft < 7 ? 1 : 0;
+  const input = document.getElementById("cf-date");
 
   const render = () => {
     const month = new Date(first.getFullYear(), first.getMonth() + offset, 1);
@@ -71,7 +86,7 @@ export async function initBookingCalendar() {
       const weekend = d.getDay() === 5 || d.getDay() === 6;
       if (past) html += `<span class="bk-cal__day is-past" aria-hidden="true">${n}</span>`;
       else if (isBusy) html += `<span class="bk-cal__day is-busy" role="img" aria-label="${long}: ${T.busy}">${n}</span>`;
-      else html += `<button type="button" class="bk-cal__day is-free${weekend ? " is-weekend" : ""}" data-day="${key}" aria-label="${long}: ${T.free}">${n}</button>`;
+      else html += `<button type="button" class="bk-cal__day is-free${weekend ? " is-weekend" : ""}${input?.value === key ? " is-picked" : ""}" data-day="${key}" aria-label="${long}: ${T.free}">${n}</button>`;
     }
     grid.innerHTML = html;
   };
@@ -81,23 +96,26 @@ export async function initBookingCalendar() {
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-day]");
     if (!btn) return;
-    const [y, m, d] = btn.dataset.day.split("-").map(Number);
-    const long = new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
-    grid.querySelectorAll(".is-picked").forEach((b) => b.classList.remove("is-picked"));
-    btn.classList.add("is-picked");
-    const msg = document.getElementById("cf-message");
-    if (msg) {
-      const clean = msg.value.replace(/^(Fecha que me interesa|Date I'm interested in): [^.]*\. /, "");
-      msg.value = T.pick(long) + clean;
-      msg.form.dataset.eventDate = btn.dataset.day; // la usa forms.js para el panel
-      msg.form.dataset.eventPhrase = T.pick(long).trim();
-    }
-    const open = document.querySelector("[data-booking-open]");
-    const panel = document.querySelector("[data-booking-panel]");
-    if (open && panel?.hidden) open.click();
-    else panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!input) return;
+    input.value = btn.dataset.day;
+    input.dispatchEvent(new Event("input", { bubbles: true })); // limpia el error y actualiza WhatsApp
+    render();
+    grid.querySelector(".is-picked")?.focus({ preventScroll: true });
+    // En el celular el formulario está abajo del calendario
+    if (matchMedia("(max-width: 860px)").matches) input.form.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+
+  input?.addEventListener("change", () => {
+    const [y, m] = input.value.split("-").map(Number);
+    const to = (y - first.getFullYear()) * 12 + (m - 1 - first.getMonth());
+    if (to >= 0 && to < MONTHS_AHEAD) offset = to;
+    render();
+    const error = input.form.querySelector('[data-error-for="date"]');
+    if (error) error.textContent = busy.has(input.value) ? T.taken : "";
+  });
+  if (input) input.min = iso(today);
 
   render();
   root.hidden = false;
+  root.closest(".bk-ask")?.classList.add("has-calendar");
 }

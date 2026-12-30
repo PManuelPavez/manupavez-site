@@ -155,6 +155,13 @@
   flex: 0 0 auto;
   display: flex;
   justify-content: center;
+  gap: 12px;
+  padding-inline: 12px;
+}
+/* Escuchar + Booking lado a lado, también en el celular */
+.hero-foot .hero-cta-single {
+  min-width: 0;
+  flex: 0 1 240px;
   padding-inline: 12px;
 }
 

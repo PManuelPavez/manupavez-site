@@ -56,10 +56,10 @@ export function renderReleases(root, releases = []) {
       return `
         <${tag} class="track-card${href ? " track-card--link" : ""}" data-release-id="${id}" ${attrs}>
           <div class="track-card__art">
-            <span class="track-card__disc" aria-hidden="true"></span>
             <div class="track-card__cover">
               ${safeCover ? `<img src="${safeCover}" alt="${t.coverAlt(title)}" width="320" height="320" loading="lazy" decoding="async" draggable="false">` : ""}
             </div>
+            ${href ? `<span class="track-card__play" aria-hidden="true"><svg class="track-card__start" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="track-card__pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span>` : ""}
           </div>
           <h3 class="track-card__title">${title}</h3>
           ${meta ? `<p class="track-card__meta">${meta}</p>` : ""}
@@ -85,6 +85,7 @@ export function renderLiveSets(root, sets = []) {
       const detail = escapeHtml(s.detail || "");
       const preview = escapeHtml(s.preview_src || "");
       const url = escapeHtml(s.stream_url || "");
+      const id = escapeHtml(s.id || "");
       const listen = escapeHtml(s.listen_label || t.listen);
       const panelId = `live-set-panel-${idx}`;
 
@@ -105,6 +106,7 @@ export function renderLiveSets(root, sets = []) {
                 <div class="live-sets__panel-measure">
                   <div class="live-sets__panel-inner">
                     ${detail ? `<p class="live-sets__detail">${detail}</p>` : ""}
+                    ${id ? `<button class="mp-btn primary live-sets__watch" type="button" data-live-watch="${id}" data-title="${escapeHtml(s.title || name)}">${t.watchHere}</button>` : ""}
                     ${url ? `<a class="live-sets__youtube-cta" href="${url}" target="_blank" rel="noopener noreferrer">${listen} <span class="live-sets__youtube-cta-arrow" aria-hidden="true">→</span></a>` : ""}
                   </div>
                 </div>

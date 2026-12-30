@@ -1,10 +1,11 @@
-// Lista de fans: fechas y música nueva. Alta con consentimiento vía Edge Function fans-subscribe.
+// Lista de fans: fechas y música nueva. Alta vía Edge Function fans-subscribe, que manda un mail para confirmar.
+// El alta se cuenta recién en confirmar.html.
 import { lang } from "../core/i18n.js";
-import { track } from "../core/analytics.js";
+import { visitSource } from "../core/analytics.js";
 
 const TXT = {
-  es: { invalid: "Revisá el mail.", sending: "Anotando…", ok: "¡Listo! Te aviso cuando haya fecha o tema nuevo.", error: "No se pudo anotar. Probá de nuevo." },
-  en: { invalid: "Please check your email.", sending: "Saving…", ok: "Done! I'll let you know about new dates and music.", error: "Couldn't save it. Please try again." },
+  es: { invalid: "Revisá el mail.", sending: "Anotando…", ok: "Revisá tu mail y tocá el link para confirmar. Si no lo ves, mirá en spam.", error: "No se pudo anotar. Probá de nuevo." },
+  en: { invalid: "Please check your email.", sending: "Saving…", ok: "Check your email and tap the link to confirm. If you can't find it, look in spam.", error: "Couldn't save it. Please try again." },
 }[lang];
 
 export function initFanSignup() {
@@ -30,13 +31,12 @@ export function initFanSignup() {
         const res = await fetch(`${url}/functions/v1/fans-subscribe`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, city: form.city.value.trim(), website: form.website.value, music: true, lang }),
+          body: JSON.stringify({ email, city: form.city.value.trim(), website: form.website.value, music: true, lang, origin: visitSource() }),
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
         note.textContent = TXT.ok;
         form.classList.add("is-done");
-        track("fans-alta");
       } catch {
         note.textContent = TXT.error;
       } finally {

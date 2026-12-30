@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           mkdir _site
           # Páginas + datos que la web lee
-          cp ./*.html CNAME eventos.json robots.txt sitemap.xml _site/
+          cp ./*.html CNAME eventos.json robots.txt sitemap.xml e3ab6e1bca5980ae0e57d3f2ef742a0f.txt _site/
           cp -R css js img logos data en beat video descargas _site/
           # Basura de macOS
           find _site -name '.DS_Store' -delete
@@ -66,3 +66,13 @@ jobs:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # Avisa a Bing y otros buscadores (IndexNow) qué páginas hay. Google no lo usa: lee sitemap.xml.
+      # La clave es pública a propósito: solo prueba que el sitio es nuestro. Si falla, no frena nada.
+      - name: Avisar a los buscadores
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          curl -fsS -m 20 https://manupavez.com/sitemap.xml | grep -oE '<loc>[^<]+' | sed 's/<loc>//' \
+            | jq -R . | jq -s '{host:"manupavez.com", key:"e3ab6e1bca5980ae0e57d3f2ef742a0f", urlList:.}' \
+            | curl -fsS -m 20 -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-

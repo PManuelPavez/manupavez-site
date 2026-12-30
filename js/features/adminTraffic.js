@@ -81,6 +81,7 @@ function render(t) {
       </div>
       <div class="tr-card"><h3 class="admin-h3">Páginas más vistas</h3>${bars(Object.entries(pg).map(([k, v]) => [PAGES[k] || k, n(v)]), "Todavía no hay visitas.")}</div>
       <div class="tr-card"><h3 class="admin-h3">Se fueron a escucharte y seguirte</h3>${bars([["Spotify", n(ev.spotify)], ["YouTube", n(ev.youtube)], ["SoundCloud", n(ev.soundcloud)], ["Instagram", n(ev.instagram)]], "Todavía no hay clics.")}
+        <p class="ov-line">Escucharon en la web: <strong>${num(ev.escuchar)}</strong> · Vieron un set: <strong>${num(ev["ver-set"])}</strong></p>
         <p class="ov-line">Se anotaron como fans: <strong>${num(ev["fans-alta"])}</strong></p></div>
     </div>`;
   // La CSP del panel bloquea style="" en el HTML: los tamaños se ponen desde acá

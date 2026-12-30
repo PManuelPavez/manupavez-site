@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
 
-  <title>Manu Pavez | Frequency Storyteller — Progressive house artist</title>
-  <meta name="description" content="Manu Pavez — Frequency Storyteller. Argentine progressive house artist. Music, live sets and bookings." />
+  <title>Manu Pavez | Progressive house artist from Argentina</title>
+  <meta name="description" content="Official site of Manu Pavez, progressive house artist from Argentina. Listen to his music and live sets, see upcoming dates and request a booking." />
   <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#0a0a0a" />
   <meta name="author" content="Manu Pavez" />
@@ -19,8 +19,8 @@
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="Manu Pavez" />
-  <meta property="og:title" content="Manu Pavez | Frequency Storyteller" />
-  <meta property="og:description" content="Argentine progressive house artist. Music, live sets and bookings." />
+  <meta property="og:title" content="Manu Pavez | Progressive house artist" />
+  <meta property="og:description" content="Official site of Manu Pavez, progressive house artist from Argentina. Listen to his music and live sets, see upcoming dates and request a booking." />
   <meta property="og:url" content="https://manupavez.com/en/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_US" />
@@ -31,8 +31,8 @@
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Manu Pavez | Frequency Storyteller" />
-  <meta name="twitter:description" content="Argentine progressive house artist." />
+  <meta name="twitter:title" content="Manu Pavez | Progressive house artist" />
+  <meta name="twitter:description" content="Official site of Manu Pavez, progressive house artist from Argentina. Listen to his music and live sets, see upcoming dates and request a booking." />
   <meta name="twitter:image" content="https://manupavez.com/img/og/og-home.jpg" />
 
   <!-- Tipografías -->
@@ -95,8 +95,15 @@
           "https://open.spotify.com/artist/1m15KTr2Qsf1JkdkBam27h",
           "https://www.youtube.com/@manupavez",
           "https://soundcloud.com/manupavez",
-          "https://www.instagram.com/manupavez_"
-        ]
+          "https://www.instagram.com/manupavez_",
+          "https://music.apple.com/ar/artist/manu-pavez/1476283585",
+          "https://www.deezer.com/artist/71738422"
+        ],
+        "subjectOf": {
+          "@type": "Article",
+          "name": "From Argentina with Love: Manu Pavez",
+          "url": "https://soundavenue.substack.com/p/from-argentina-with-love-manu-pavez"
+        }
       },
       {
         "@type": "WebSite",
@@ -137,7 +144,7 @@
       <div class="header-actions">
         <a href="../index.html" class="lang-switch" hreflang="es" lang="es" aria-label="Ver el sitio en español">ES</a>
         <a href="presskit.html" class="header-cta header-cta--ghost">PRESSKIT</a>
-        <a href="index.html#booking" class="header-cta">BOOKING</a>
+        <a href="booking.html" class="header-cta">BOOKING</a>
 
         <button
           class="menu-toggle"
@@ -160,7 +167,7 @@
         <li><a href="index.html#en-vivo">DATES</a></li>
         <li><a href="bio.html">ABOUT</a></li>
         <li><a href="presskit.html">PRESSKIT</a></li>
-        <li><a href="index.html#booking">BOOKING</a></li>
+        <li><a href="booking.html">BOOKING</a></li>
         <li><a href="../index.html" hreflang="es" lang="es">ESPAÑOL</a></li>
       </ul>
     </nav>
@@ -174,7 +181,7 @@
           <li><a href="index.html#en-vivo">DATES</a></li>
           <li><a href="bio.html">ABOUT</a></li>
           <li><a href="presskit.html">PRESSKIT</a></li>
-          <li><a href="index.html#booking">BOOKING</a></li>
+          <li><a href="booking.html">BOOKING</a></li>
           <li><a href="../index.html" hreflang="es" lang="es">ESPAÑOL</a></li>
         </ul>
       </nav>
@@ -251,7 +258,9 @@
       </div>
 
       <div class="hero-foot">
-        <a class="mp-btn primary hero-cta-single" href="index.html#booking">BOOKING</a>
+        <!-- Pone el primer lanzamiento en la web (js/features/player.js); si algo falla, abre Spotify -->
+        <a class="mp-btn primary hero-cta-single" href="https://open.spotify.com/artist/1m15KTr2Qsf1JkdkBam27h" target="_blank" rel="noopener" data-listen>LISTEN</a>
+        <a class="mp-btn ghost hero-cta-single" href="booking.html">BOOKING</a>
       </div>
     </section>
 

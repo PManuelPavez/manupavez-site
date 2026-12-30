@@ -5,14 +5,14 @@
 
 const CLICKS = [
   ['a[href*="shop.html?comprar="]', "lab-quiero-lugar"],
-  ["[data-booking-open]", "booking-pedir-fecha"],
+  ["[data-booking-open], [data-booking-go]", "booking-pedir-fecha"],
   [".bk-cal__day.is-free", "booking-calendario-dia"],
   ['a[href*="wa.me/"]', "whatsapp"],
   ['[data-sb="presskit-download"]', "presskit-descarga"],
   ['[data-page="beat"] a[href*="aplicar.html"]', "beat-al-lab"],
   ['[data-page="patrones"] a[href*="frequency-beat.html"]', "patrones-al-beat"],
   ['[data-page="patrones"] a[href*="clinicas.html"]', "patrones-al-lab"],
-  ['a[href*="open.spotify.com"]', "spotify"],
+  ['a[href*="open.spotify.com"]:not(.track-card):not([data-listen])', "spotify"],
   ['a[href*="youtube.com"], a[href*="youtu.be"]', "youtube"],
   ['a[href*="soundcloud.com"]', "soundcloud"],
   ['a[href*="instagram.com"]', "instagram"],
@@ -77,6 +77,9 @@ function skipped() {
   try { return localStorage.getItem("mp_no_contar") === "1"; } catch { return false; }
 }
 
+// De dónde llegó esta visita ("instagram", "google", "directo"…)
+export const visitSource = () => source;
+
 export function track(name) {
   if (!on) return;
   try { send("event", name); } catch { /* nunca rompe la página */ }
@@ -88,7 +91,8 @@ export function initAnalytics() {
 
   let saved = null;
   try { saved = sessionStorage.getItem(KEY); } catch { /* sin almacenamiento */ }
-  source = saved || detectSource();
+  // Un link marcado (utm_source) siempre manda, aunque la pestaña ya tuviera otro origen
+  source = (!new URLSearchParams(location.search).has("utm_source") && saved) || detectSource();
   try { sessionStorage.setItem(KEY, source); } catch { /* idem */ }
   // Una pestaña nueva abierta desde la propia web no es otra visita
   let internal = false;

@@ -100,7 +100,7 @@ generan dentro de la base, en Vault: nadie los ve ni los copia.
 | `finance-sheet` | al pagarse una orden | Agrega la fila a la planilla de finanzas |
 | `waitlist-mail` | admin (Lista de espera) | Escribe a quienes esperan un lugar en un plan del Lab |
 | `booking-lead` | web (formulario de booking) | Guarda el pedido de fecha en el panel |
-| `fans-subscribe` | web ("Avisame de nuevas fechas") | Alta en la lista de fans |
+| `fans-subscribe` | web ("Avisame de nuevas fechas") | Manda el mail de confirmación; `confirmar.html` completa el alta |
 | `tickets-checkout` | página de entradas | Compra de entradas y lista de espera |
 | `tickets-webhook` | MercadoPago | Confirma el pago de entradas |
 | `tickets-resend` | panel de ventas | Reenvía el mail "Estás en la lista" |

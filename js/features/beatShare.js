@@ -1,7 +1,7 @@
 // beatShare.js — "Guardá tu groove": el beat entero viaja en el link (después del #), sin base de datos.
 // Formato: #g=house&b=124&p=kick:8888,clap:0808  (16 pasos por fila = 4 cifras hexadecimales)
 
-import { track } from "../core/analytics.js";
+import { track, visitSource } from "../core/analytics.js";
 
 const STEPS = 16;
 
@@ -82,12 +82,11 @@ export function initBeatSave({ getBeat }) {
       const res = await fetch(`${window.MP_SUPABASE.url}/functions/v1/fans-subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, website: form.website.value, source: "beat", music: true, lang: "es" }),
+        body: JSON.stringify({ email, website: form.website.value, source: "beat", music: true, lang: "es", origin: visitSource() }),
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      track("fans-alta");
-      fanNote.textContent = "¡Listo! Te aviso cuando haya fecha o tema nuevo.";
+      fanNote.textContent = "Revisá tu mail y tocá el link para confirmar. Si no lo ves, mirá en spam.";
     } catch {
       fanNote.textContent = "No se pudo anotar. Probá de nuevo.";
     } finally {

@@ -158,13 +158,16 @@ export function enhanceReleaseSlider(row) {
     startScroll = row.scrollLeft;
     lastT = performance.now();
     vel = 0;
-    try { row.setPointerCapture(e.pointerId); } catch {}
   });
 
   row.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - startX;
-    if (Math.abs(dx) > 4) row.dataset.dragged = "1";
+    // Recién acá se captura el mouse: si se captura al apretar, el clic nunca llega a la portada
+    if (Math.abs(dx) > 4 && !row.dataset.dragged) {
+      row.dataset.dragged = "1";
+      try { row.setPointerCapture(e.pointerId); } catch {}
+    }
     row.scrollLeft = clampScroll(startScroll - dx);
     const now = performance.now();
     const dt = now - lastT;
@@ -201,6 +204,7 @@ export function enhanceReleaseSlider(row) {
   }
   row.addEventListener("pointerup", endDrag);
   row.addEventListener("pointercancel", endDrag);
+  window.addEventListener("pointerup", endDrag); // soltó fuera del carrusel sin llegar a arrastrar
 
   // Evitar que un drag dispare el link de la card
   row.addEventListener(

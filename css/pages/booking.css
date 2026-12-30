@@ -41,20 +41,106 @@ body[data-page="booking"] .booking-flyer { margin-top: 0; }
 .bk-flyer #booking-title { font-size: clamp(2.56rem, 1.05rem + 5.94vw, 6.12rem); }
 .bk-video { object-position: 50% 40%; }
 
-/* Botones: principal grande + WhatsApp y presskit lado a lado */
-.bk-actions__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+/* Portada: pedir o ver */
+.bk-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.bk-cta .mp-btn { padding: 16px 28px; text-align: center; }
+
+/* Bloques de la página */
+.bk-block {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 88px) clamp(16px, 4vw, 40px) 0;
+  scroll-margin-top: 0;
 }
-.bk-flyer .bk-actions__row .mp-btn {
-  padding: 12px 14px;
-  font-size: 0.85rem;
-  text-align: center;
-  white-space: nowrap;
+.bk-block > h2 {
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  font-size: clamp(1.7rem, 1.1rem + 2.4vw, 2.9rem);
+  font-weight: 900;
+  line-height: 0.95;
+  color: #fff;
+  text-wrap: balance;
 }
 
+/* Sets: pantalla grande + lista */
+.bk-sets { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.bk-sets__screen { aspect-ratio: 16 / 9; background: #000; }
+.bk-sets__screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.bk-sets__poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.bk-sets__poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bk-sets__play {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px 14px 16px;
+  border-radius: 4px;
+  background: var(--c-lime);
+  color: var(--c-ink);
+  font: 600 0.95rem/1 var(--font-secondary);
+}
+.bk-sets__play svg { width: 18px; height: 18px; fill: currentColor; }
+.bk-sets__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bk-sets__item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 400 0.86rem/1.35 var(--font-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.bk-sets__item img { display: block; width: 100%; height: auto; }
+.bk-sets__item strong { display: block; color: #fff; font-weight: 600; }
+.bk-sets__item:hover { background: var(--c-ink-2); }
+.bk-sets__item[aria-pressed="true"] { border-color: var(--c-lime); }
+.bk-sets__item:focus-visible,
+.bk-sets__poster:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+
+/* Formatos */
+.bk-formats { margin: 0; }
+.bk-formats > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px 32px;
+  padding: 22px 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+.bk-formats dt { font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem); font-weight: 700; line-height: 1.2; color: #fff; }
+.bk-formats dd { margin: 0; max-width: 58ch; line-height: 1.6; color: var(--color-text-muted); }
+
+/* Respaldo */
+.bk-back__names {
+  margin: 0;
+  font-size: clamp(1.3rem, 0.95rem + 1.7vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--c-teal);
+  text-wrap: pretty;
+}
+.bk-bar.booking-flyer__bar { width: 100%; padding: clamp(28px, 4vw, 44px) 0 0; }
+.bk-bar .mp-btn { padding: 14px 24px; text-align: center; }
+
+/* Calendario + pedido, lado a lado cuando entran */
+.bk-ask { max-width: 640px; }
+.bk-ask.has-calendar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; max-width: none; }
+.bk-form .contact-form { margin: 0; padding: 0; border: 0; background: none; scroll-margin-top: 20px; }
+.bk-form .form-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.bk-form .form-field { min-width: 0; }
+.bk-form .form-field input,
+.bk-form .form-field select { width: 100%; min-height: 48px; color-scheme: dark; }
+.bk-form .form-submit { width: 100%; min-height: 52px; justify-content: center; }
+.bk-wa { display: block; margin-top: 10px; padding: 14px; text-align: center; }
+
 .bk-foot {
+  margin-top: clamp(48px, 7vw, 88px);
   padding: 22px 16px max(28px, env(safe-area-inset-bottom));
   text-align: center;
   font-family: var(--font-mono);
@@ -66,19 +152,23 @@ body[data-page="booking"] .booking-flyer { margin-top: 0; }
 @media (max-width: 640px) {
   .bk-flyer .booking-flyer__media { min-height: 52svh; }
   .bk-flyer .booking-lead { font-size: 0.98rem; }
-  .bk-flyer .booking-flyer__bar { padding-block: 20px 28px; gap: 18px; }
   .bk-flyer .mp-marquee__track span { padding-block: 9px; }
 }
 @media (min-width: 1081px) {
   .bk-flyer .booking-flyer__media { min-height: 70vh; }
 }
 
-/* Calendario de fechas libres */
-.bk-cal {
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 40px) clamp(28px, 4vw, 44px);
+@media (max-width: 860px) {
+  .bk-sets,
+  .bk-ask.has-calendar { grid-template-columns: minmax(0, 1fr); }
+  .bk-formats > div { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 480px) {
+  .bk-cta .mp-btn { flex: 1 1 0; padding-inline: 10px; white-space: nowrap; }
+  .bk-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Calendario de fechas libres */
 .bk-cal[hidden] { display: none; }
 .bk-cal__head {
   display: flex;
@@ -86,11 +176,8 @@ body[data-page="booking"] .booking-flyer { margin-top: 0; }
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border-soft);
   margin-bottom: 14px;
 }
-.bk-cal .booking-eyebrow { margin: 0 0 4px; color: var(--c-lime); }
 .bk-cal__lead { margin: 0; font-size: 0.92rem; color: var(--color-text-muted); }
 .bk-cal__nav { display: flex; align-items: center; gap: 10px; }
 .bk-cal__month {

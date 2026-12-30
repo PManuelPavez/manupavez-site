@@ -16,23 +16,29 @@ export function addStructuredData(key, data) {
 
 const absolute = (url) => new URL(url, SITE).href;
 
+// "22:00-01:00" → la fecha con la hora de inicio de Argentina; sin horario queda solo el día.
+const startsAt = (iso, range) => {
+  const m = String(range ?? "").match(/^(\d{2}:\d{2})-/);
+  return m ? `${iso}T${m[1]}:00-03:00` : iso;
+};
+
 // Próximas fechas de eventos.json. `iso` = "YYYY-MM-DD".
 export function eventSchema(ev, iso) {
   const [city, region] = String(ev.ciudad || "").split(",").map((s) => s.trim());
   return {
     "@type": "MusicEvent",
     name: `Manu Pavez — ${ev.lugar}`,
-    startDate: iso,
+    startDate: startsAt(iso, ev.horario),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
       "@type": "Place",
       name: ev.lugar,
-      address: { "@type": "PostalAddress", ...(city && { addressLocality: city }), ...(region && { addressRegion: region }) },
+      address: { "@type": "PostalAddress", addressCountry: "AR", ...(ev.direccion && { streetAddress: ev.direccion }), ...(city && { addressLocality: city }), ...(region && { addressRegion: region }) },
     },
     performer: ARTIST,
     ...(ev.flyer && { image: absolute(ev.flyer) }),
-    ...(ev.tickets && { url: absolute(ev.tickets), offers: { "@type": "Offer", url: absolute(ev.tickets) } }),
+    ...(ev.tickets && { url: absolute(ev.tickets), offers: { "@type": "Offer", url: absolute(ev.tickets), availability: "https://schema.org/InStock" } }),
   };
 }
 

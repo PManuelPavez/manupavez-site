@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
 
-  <title>Manu Pavez | Frequency Storyteller — Artista de progressive house</title>
-  <meta name="description" content="Manu Pavez — Frequency Storyteller. Artista argentino de progressive house. Música, sets en vivo, booking y Frequency Lab." />
+  <title>Manu Pavez | Artista de progressive house de Argentina</title>
+  <meta name="description" content="Sitio oficial de Manu Pavez, artista argentino de progressive house. Escuchá su música y sus sets, mirá las próximas fechas y pedí booking." />
   <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#0a0a0a" />
   <meta name="author" content="Manu Pavez" />
@@ -19,8 +19,8 @@
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="Manu Pavez" />
-  <meta property="og:title" content="Manu Pavez | Frequency Storyteller" />
-  <meta property="og:description" content="Artista argentino de progressive house. Música, sets en vivo, booking y Frequency Lab." />
+  <meta property="og:title" content="Manu Pavez | Artista de progressive house" />
+  <meta property="og:description" content="Sitio oficial de Manu Pavez, artista argentino de progressive house. Escuchá su música y sus sets, mirá las próximas fechas y pedí booking." />
   <meta property="og:url" content="https://manupavez.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
@@ -31,8 +31,8 @@
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Manu Pavez | Frequency Storyteller" />
-  <meta name="twitter:description" content="Artista argentino de progressive house." />
+  <meta name="twitter:title" content="Manu Pavez | Artista de progressive house" />
+  <meta name="twitter:description" content="Sitio oficial de Manu Pavez, artista argentino de progressive house. Escuchá su música y sus sets, mirá las próximas fechas y pedí booking." />
   <meta name="twitter:image" content="https://manupavez.com/img/og/og-home.jpg" />
 
   <!-- Tipografías -->
@@ -95,8 +95,15 @@
           "https://open.spotify.com/artist/1m15KTr2Qsf1JkdkBam27h",
           "https://www.youtube.com/@manupavez",
           "https://soundcloud.com/manupavez",
-          "https://www.instagram.com/manupavez_"
-        ]
+          "https://www.instagram.com/manupavez_",
+          "https://music.apple.com/ar/artist/manu-pavez/1476283585",
+          "https://www.deezer.com/artist/71738422"
+        ],
+        "subjectOf": {
+          "@type": "Article",
+          "name": "From Argentina with Love: Manu Pavez",
+          "url": "https://soundavenue.substack.com/p/from-argentina-with-love-manu-pavez"
+        }
       },
       {
         "@type": "WebSite",
@@ -138,7 +145,7 @@
       <div class="header-actions">
         <a href="en/index.html" class="lang-switch" hreflang="en" lang="en" aria-label="View the site in English">EN</a>
         <a href="presskit.html" class="header-cta header-cta--ghost">PRESSKIT</a>
-        <a href="index.html#booking" class="header-cta">BOOKING</a>
+        <a href="booking.html" class="header-cta">BOOKING</a>
 
         <button
           class="menu-toggle"
@@ -163,7 +170,7 @@
         <li><a href="frequency-beat.html">FREQUENCY BEAT</a></li>
         <li><a href="bio.html">SOBRE MANU</a></li>
         <li><a href="presskit.html">PRESSKIT</a></li>
-        <li><a href="index.html#booking">BOOKING</a></li>
+        <li><a href="booking.html">BOOKING</a></li>
         <li><a href="en/index.html" hreflang="en" lang="en">ENGLISH</a></li>
       </ul>
     </nav>
@@ -179,7 +186,7 @@
           <li><a href="frequency-beat.html">FREQUENCY BEAT</a></li>
           <li><a href="bio.html">SOBRE MANU</a></li>
           <li><a href="presskit.html">PRESSKIT</a></li>
-          <li><a href="index.html#booking">BOOKING</a></li>
+          <li><a href="booking.html">BOOKING</a></li>
           <li><a href="en/index.html" hreflang="en" lang="en">ENGLISH</a></li>
         </ul>
       </nav>
@@ -256,7 +263,9 @@
       </div>
 
       <div class="hero-foot">
-        <a class="mp-btn primary hero-cta-single" href="index.html#booking">BOOKING</a>
+        <!-- Pone el primer lanzamiento en la web (js/features/player.js); si algo falla, abre Spotify -->
+        <a class="mp-btn primary hero-cta-single" href="https://open.spotify.com/artist/1m15KTr2Qsf1JkdkBam27h" target="_blank" rel="noopener" data-listen>ESCUCHAR</a>
+        <a class="mp-btn ghost hero-cta-single" href="booking.html">BOOKING</a>
       </div>
     </section>
 
@@ -486,6 +495,7 @@
           <div class="beat-promo__row"><span>PERC</span><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
         </div>
       </a>
+      <p class="beat-promo__guide"><a href="patrones-de-bateria.html">Patrones de batería de house, tech house, progressive y techno, explicados</a></p>
     </section>
 
     <!-- ============ FREQUENCY LAB (compacto) ============ -->

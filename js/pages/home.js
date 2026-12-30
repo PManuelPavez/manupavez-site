@@ -6,7 +6,7 @@ import { initMediaSliders } from "../features/slider.js";
 import { initLiveSets } from "../features/liveSets.js";
 import { staggerReveal } from "../features/scrollytelling.js";
 import { enhanceReleaseSlider } from "../features/releaseSlider.js";
-import { initCdModal } from "../features/cdModal.js";
+import { initPlayer, initListenButton } from "../features/player.js";
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
@@ -32,7 +32,9 @@ export function initHome() {
 
     // Releases: JSON (Spotify sync) primero, Supabase como fallback
     if (releasesRoot && !releasesRoot.hasAttribute("data-hydrated")) {
-      tasks.push(hydrateReleases(releasesRoot));
+      const ready = hydrateReleases(releasesRoot);
+      initListenButton(ready);
+      tasks.push(ready);
     }
 
     // Labels: solo Supabase
@@ -85,14 +87,13 @@ async function hydrateReleases(root) {
       releases = await getReleasesJson();
     }
 
-    // Render como slider de portadas (estilo discografía). Cada card linkea
-    // directo a Spotify, así que no hace falta modal.
+    // Slider de portadas: al tocar una, suena en el reproductor fijo.
     renderReleases(root, releases);
     root.setAttribute("data-hydrated", "true");
 
     await nextFrame();
     enhanceReleaseSlider(root);
-    initCdModal();
+    initPlayer(root);
     staggerReveal(root.querySelectorAll(".track-card"), { trigger: root, start: "top 90%" });
   } catch (e) {
     console.error("[home] releases hydrate error:", e);
