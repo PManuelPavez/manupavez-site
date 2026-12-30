@@ -771,7 +771,7 @@ body[data-page="clinicas"] h1,
 .show-row--flyer .show-flyer img {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: auto 3 / 1; /* el flyer se ve entero; 3:1 solo reserva el lugar mientras carga */
   object-fit: cover;
   transition: transform 0.6s ease;
 }
